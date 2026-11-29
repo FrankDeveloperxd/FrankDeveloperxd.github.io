@@ -96,3 +96,182 @@
     padding: 5px 0 24px;
   }
 }
+
+/* NOTE ACTIONS - UNIFIED TOOLBAR */
+
+html body .private-root
+.note-rich-page .note-rich-topbar.note-actions-bar {
+  position: relative !important;
+  inset: auto !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap;
+
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Eliminar posiciones independientes del boton compartir. */
+
+html body .private-root
+.note-actions-bar > :is(.note-actions-print,.note-actions-share),
+
+html body .private-root
+.note-actions-share :is(div,section):has(
+  button[data-note-action="share"]
+) {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  width: auto !important;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* MISMO TAMANO PARA AMBOS BOTONES */
+
+html body .private-root .note-actions-bar
+:is(
+  .note-actions-print > button,
+  button[data-note-action="share"]
+) {
+  position: relative !important;
+  inset: auto !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  gap: 8px;
+
+  width: auto !important;
+  min-height: 38px !important;
+  height: 38px !important;
+
+  margin: 0 !important;
+  padding: 0 14px !important;
+
+  box-sizing: border-box;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+
+  font-family: inherit;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+
+  white-space: nowrap;
+
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+
+  cursor: pointer;
+}
+
+html body .private-root .note-actions-bar
+:is(
+  .note-actions-print > button,
+  button[data-note-action="share"]
+) > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: inherit !important;
+}
+
+/* IMPRIMIR - ESTILO NEUTRO */
+
+html body .private-root
+.note-actions-bar .note-actions-print > button {
+  background: #ffffff !important;
+  border-color: #d4dce8 !important;
+  color: #475569 !important;
+}
+
+html body .private-root
+.note-actions-bar .note-actions-print > button:hover {
+  background: #eef2f7 !important;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root .note-actions-bar .note-actions-print > button {
+  background: #292b32 !important;
+  border-color: #414550 !important;
+  color: #e2e8f0 !important;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root .note-actions-bar .note-actions-print > button:hover {
+  background: #353842 !important;
+}
+
+/* COMPARTIR - AZUL PRINCIPAL */
+
+html body .private-root
+.note-actions-bar button[data-note-action="share"] {
+  background: #2458c6 !important;
+  border-color: #2458c6 !important;
+  color: #ffffff !important;
+}
+
+html body .private-root
+.note-actions-bar button[data-note-action="share"]:hover {
+  background: #1948ad !important;
+  border-color: #1948ad !important;
+}
+
+html body .private-root .note-actions-bar
+:is(
+  .note-actions-print > button,
+  button[data-note-action="share"]
+):disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+html body .private-root .note-actions-bar
+:is(
+  .note-actions-print > button,
+  button[data-note-action="share"]
+):focus-visible {
+  outline: 2px solid #80aaff;
+  outline-offset: 2px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  html body .private-root
+  .note-rich-page .note-rich-topbar.note-actions-bar {
+    gap: 7px;
+    margin-bottom: 10px !important;
+  }
+
+  html body .private-root .note-actions-bar
+  :is(
+    .note-actions-print > button,
+    button[data-note-action="share"]
+  ) {
+    padding-inline: 12px !important;
+    font-size: 12px !important;
+  }
+}

@@ -1,10 +1,7 @@
-import NotificationGuide, {
-  getKind,
-  cleanTitle
-} from "./NotificationGuide.jsx";
+
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Bell, CheckCheck, X, Sparkles,
+  Bell, CheckCheck, X,
   Image as ImageIcon, Activity,
   CalendarDays, ShieldCheck, Columns3
 } from "lucide-react";
@@ -69,14 +66,34 @@ function readCachedNotifications(userId) {
     return null;
   }
 }
-/* NOTIFICATION MODAL V2 */
 
-function readMotionPreference(key) {
-  try {
-    return localStorage.getItem(key) !== "off";
-  } catch {
-    return true;
-  }
+
+function normalize(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function cleanTitle(value) {
+  const title = String(value || "");
+
+  return title.replace(
+    /^\s*(?:\p{Extended_Pictographic}[\uFE0E\uFE0F]?\s*)+/u,
+    ""
+  ).trim() || title;
+}
+
+function getKind(item) {
+  const title = normalize(item.title);
+
+  if (/kanban|tablero/.test(title)) return "kanban";
+  if (/imagen|foto|nota/.test(title)) return "notes";
+  if (/actividad|dashboard|avance/.test(title)) return "activity";
+  if (/boveda|seguridad|credencial/.test(title)) return "vault";
+  if (/calendario|evento|agenda/.test(title)) return "calendar";
+
+  return "general";
 }
 
 function formatNoticeDate(value) {
@@ -108,36 +125,8 @@ export default function SystemNotifications({ userId }) {
     () => readCachedNotifications(userId) !== null
   );
   const [open, setOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
-
-  const motionKey = "workspace-notification-motion:" + userId;
-
-  const [motionPreference, setMotionPreference] = useState(() => ({
-    key: motionKey,
-    enabled: readMotionPreference(motionKey)
-  }));
-
-  const animate = motionPreference.key === motionKey
-    ? motionPreference.enabled
-    : readMotionPreference(motionKey);
-
-  function toggleMotion() {
-    const next = !animate;
-
-    setMotionPreference({
-      key: motionKey,
-      enabled: next
-    });
-
-    try {
-      localStorage.setItem(motionKey, next ? "on" : "off");
-    } catch {
-      // La preferencia sigue funcionando durante la sesion.
-    }
-  }
   
 
-  
   const [readIds, setReadIds] = useState(
     () => new Set(readCachedNotificationIds(userId) || [])
   );
@@ -331,54 +320,44 @@ export default function SystemNotifications({ userId }) {
 
 
 
-  function closePanel() {
-    setGuideOpen(false);
-    setOpen(false);
-  }
+  
 
-  function openNotice(item) {
+  
+  
 
-    if (!readIds.has(item.id) && !saving) {
-      void markAsRead(item.id).catch(() => {
-        setSaving(false);
-        setError("No se pudo guardar la lectura.");
-      });
-    }
-  }
+  
 
   useEffect(() => {
-    if (!open || guideOpen) return;
+        if (!open) return;
 
-    function outside(event) {
-      if (!rootRef.current?.contains(event.target)) {
-        closePanel();
-      }
-    }
+        function outside(event) {
+          if (!rootRef.current?.contains(event.target)) {
+            setOpen(false);
+          }
+        }
 
-    function keyboard(event) {
-      if (event.key === "Escape") {
-        closePanel();
-      }
-    }
+        function keyboard(event) {
+          if (event.key === "Escape") {
+            setOpen(false);
+          }
+        }
 
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", keyboard);
+        document.addEventListener("pointerdown", outside);
+        document.addEventListener("keydown", keyboard);
 
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", keyboard);
-    };
-  }, [open, guideOpen]);
+        return () => {
+          document.removeEventListener("pointerdown", outside);
+          document.removeEventListener("keydown", keyboard);
+        };
+      }, [open]);
 
   useEffect(() => {
-    setGuideOpen(false);
-    setOpen(false);
-  }, [userId]);
+        setOpen(false);
+      }, [userId]);
 
   return (
     <div className="system-notifications"
-      ref={rootRef}
-      data-motion={animate ? "on" : "off"}>
+      ref={rootRef}>
       <button
         type="button"
         className="system-notifications-trigger"
@@ -418,18 +397,8 @@ export default function SystemNotifications({ userId }) {
 
             <div className="system-notifications-header-actions">
 
-              <button
-                type="button"
-                className="system-notifications-close"
-                title="Descubrir Mi Workspace"
-                aria-label="Abrir guía de novedades"
-                onClick={() => setGuideOpen(true)}
-              >
-                <Sparkles size={19}/>
-              </button>
-
-              {readStateReady &&
-                notificationsReady &&
+              {notificationsReady &&
+                readStateReady &&
                 unreadCount > 0 && (
                   <button
                     type="button"
@@ -447,7 +416,7 @@ export default function SystemNotifications({ userId }) {
                 type="button"
                 className="system-notifications-close"
                 aria-label="Cerrar notificaciones"
-                onClick={closePanel}
+                onClick={() => setOpen(false)}
               >
                 <X size={19}/>
               </button>
@@ -457,7 +426,10 @@ export default function SystemNotifications({ userId }) {
           </header>
 
           {error && (
-            <p className="system-notifications-error" role="alert">
+            <p
+              className="system-notifications-error"
+              role="alert"
+            >
               {error}
             </p>
           )}
@@ -474,8 +446,12 @@ export default function SystemNotifications({ userId }) {
                   <span className="system-notifications-zero-icon">
                     <Bell size={25}/>
                   </span>
+
                   <strong>Todo al día</strong>
-                  <span>Las próximas novedades aparecerán aquí.</span>
+
+                  <span>
+                    Las próximas novedades aparecerán aquí.
+                  </span>
                 </div>
               )}
 
@@ -493,16 +469,28 @@ export default function SystemNotifications({ userId }) {
                       (isRead ? " is-read" : " is-unread")
                     }
                     aria-label={
-                      title + (isRead ? ". Leído" : ". Sin leer")
+                      title + ". " +
+                      (item.description || "") + ". " +
+                      (isRead ? "Leído" : "Marcar como leído")
                     }
-                    disabled={saving}
-                    onClick={() => openNotice(item)}
+                    aria-disabled={isRead}
+                    disabled={saving || !readStateReady}
+                    onClick={() => {
+                      if (isRead || saving) return;
+
+                      void markAsRead(item.id).catch(() => {
+                        setSaving(false);
+                        setError("No se pudo guardar la lectura.");
+                      });
+                    }}
                   >
-                    <span className="system-notification-icon">
+                    <span className="system-notification-icon"
+                      aria-hidden="true">
                       <Icon size={21} strokeWidth={1.8}/>
                     </span>
 
                     <span className="system-notification-content">
+
                       <span className="system-notification-title">
                         {title}
                       </span>
@@ -517,17 +505,15 @@ export default function SystemNotifications({ userId }) {
                       >
                         {formatNoticeDate(item.publishedAt)}
                       </time>
-                    </span>
-
-                    <span className="sn-row-end">
-                      {!isRead && (
-                        <span
-                          className="system-notification-indicator"
-                          aria-hidden="true"
-                        />
-                      )}
 
                     </span>
+
+                    {!isRead && (
+                      <span
+                        className="system-notification-indicator"
+                        aria-hidden="true"
+                      />
+                    )}
 
                   </button>
                 );
@@ -537,14 +523,6 @@ export default function SystemNotifications({ userId }) {
           )}
 
         </section>
-      )}
-
-      {open && guideOpen && (
-        <NotificationGuide
-          animate={animate}
-          onToggleMotion={toggleMotion}
-          onClose={() => setGuideOpen(false)}
-        />
       )}
     </div>
   );

@@ -1,0 +1,11 @@
+/* PROJECT NAVIGATION - CUSTOM FOLDER ICON COLORS */
+
+/* Aplicar el color guardado solamente en estado normal. */
+
+html body .private-root #workspace-sidebar
+.private-sidebar-projects
+> button.private-project-link:not(.active-project):not(:hover)
+> svg {
+    color: var(--folder-accent, #0a84ff) !important;
+    stroke: currentColor !important;
+}

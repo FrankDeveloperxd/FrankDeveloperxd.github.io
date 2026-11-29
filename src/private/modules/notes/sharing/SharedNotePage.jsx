@@ -1,3 +1,4 @@
+import SharedNoteEditor from "./SharedNoteEditor.jsx";
 import SharedNoteImages from "./SharedNoteImages.jsx";
 import React, { useEffect, useState } from "react";
 import DOMPurify from "dompurify";
@@ -9,7 +10,7 @@ import {
 import { supabase } from "../../../shared/services/client";
 import "./NoteSharing.css";
 
-export default function SharedNotePage() {
+function SharedNoteReader() {
   const token = new URLSearchParams(
     window.location.search
   ).get("token");
@@ -208,4 +209,70 @@ export default function SharedNotePage() {
       </div>
     </main>
   );
+}
+
+export default function SharedNotePage() {
+  const token = new URLSearchParams(
+    window.location.search
+  ).get("token");
+
+  const [mode, setMode] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function check() {
+      if (
+        !/^[0-9a-f-]{36}$/i.test(token || "")
+      ) {
+        if (active) setMode("read");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase.rpc(
+          "get_workspace_note_share_access",
+          { p_token: token }
+        );
+
+        if (!active) return;
+
+        if (error) {
+          setMode("error");
+          return;
+        }
+
+        setMode(
+          data?.[0]?.access_mode === "edit"
+            ? "edit"
+            : "read"
+        );
+
+      } catch {
+        if (active) setMode("error");
+      }
+    }
+
+    void check();
+
+    return () => { active = false; };
+  }, [token]);
+
+  if (mode === null || mode === "error") {
+    return (
+      <main className="ns-public-page">
+        <div className="ns-public-paper">
+          {mode === "error"
+            ? "No se pudo consultar el permiso del enlace."
+            : "Abriendo documento..."}
+        </div>
+      </main>
+    );
+  }
+
+  if (mode === "edit") {
+    return <SharedNoteEditor token={token}/>;
+  }
+
+  return <SharedNoteReader/>;
 }

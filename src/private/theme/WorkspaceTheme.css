@@ -45,6 +45,14 @@ html[data-workspace-theme="tinta"] body .private-root :is(.private-sidebar-brand
 html[data-workspace-theme="tinta"] body .private-root :is(.private-page-heading h1,.private-section-title,.private-loading) { color:var(--t-ink); }
 html[data-workspace-theme="tinta"] body .private-root :is(.private-page-heading p,.private-empty) { color:var(--t-muted); }
 /* Neutral surfaces. User-selected covers are deliberately excluded. */
+html[data-workspace-theme="tinta"] body .private-root :is(
+ .wd-card,.wa-root,.wa-scroll,.wa-detail,.ps-card,.ps-empty,.ps-loading-card,
+ .wc-panel,.wc-event,.wc-export,.gcs,.gcs-agenda,.gcs-event,.hv-surface,.hv-empty,
+ .private-card:not(.pux-with-cover),.private-module,.private-create,
+ .ps-dialog,.wc-dialog,.gcs-dialog,.gcs-confirm-dialog,.kb-modal,.kb-delete-dialog,
+ .pce-dialog,.ns-dialog,.hv-dialog,.wkd-dialog) {
+  background:var(--t-surface); color:var(--t-ink); border-color:var(--t-line); box-shadow:none;
+}
 html[data-workspace-theme="tinta"] body .private-root :is(.ps-root,.gcs,.wc-export) { color-scheme:dark; --ps-ink:var(--t-ink); --ps-muted:var(--t-muted); }
 html[data-workspace-theme="tinta"] body .private-root .wd-dashboard { --wd-ink:var(--t-ink); --wd-muted:var(--t-muted); }
 html[data-workspace-theme="tinta"] body .private-root .wd-card { --module-soft:#2b3247; --module-ink:#afbdff; }

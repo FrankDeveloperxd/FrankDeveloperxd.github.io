@@ -1,3 +1,4 @@
+import NotePrintButton from "./printing/NotePrintButton.jsx";
 import { scheduleNoteImageCleanup } from "./noteImageCleanup.js";
 /* NOTE IMAGES V1 */
 import { ImagePlus } from "lucide-react";
@@ -100,7 +101,7 @@ function safeFilename(title) {
     .slice(0, 80);
 }
 
-export default function NoteEditor({ noteId, onBack }) {
+export default function NoteEditor({ shareControl,  noteId, onBack }) {
   const imageInputRef = useRef(null);
   const imageEditorRef = useRef(null);
   const currentNoteRef = useRef(noteId);
@@ -163,6 +164,8 @@ export default function NoteEditor({ noteId, onBack }) {
   const [error, setError] = useState("");
 
   const ready = useRef(false);
+  const shareBaseVersion = useRef(null);
+  const shareConflict = useRef(false);
   const dirty = useRef(false);
   const busy = useRef(false);
   const draft = useRef({ title: "", content: "" });
@@ -289,6 +292,8 @@ export default function NoteEditor({ noteId, onBack }) {
   }
 
   function applyDocument(row) {
+    shareBaseVersion.current = row.share_edit_version;
+    shareConflict.current = false;
     const content = normalizeContent(row.content || "");
 
     ready.current = false;
@@ -347,7 +352,10 @@ export default function NoteEditor({ noteId, onBack }) {
         if (
           draft.current.title === row.title &&
           draft.current.content === normalizeContent(row.content || "")
-        ) return;
+        ) {
+          shareBaseVersion.current = row.share_edit_version;
+          return;
+        }
 
         applyDocument(row);
       })
@@ -524,21 +532,47 @@ export default function NoteEditor({ noteId, onBack }) {
     if (!loaded || !dirty.current) return;
 
     const timer = window.setTimeout(async () => {
-      if (busy.current || !dirty.current) return;
+      if (
+        busy.current ||
+        !dirty.current ||
+        shareConflict.current ||
+        shareBaseVersion.current == null
+      ) return;
 
       busy.current = true;
 
       const snapshot = { ...draft.current };
       const version = editVersion.current;
 
-      const { error: saveError } = await supabase
+      const { data: savedRow, error: saveError } = await supabase
         .from("workspace_notes")
         .update({
           title: snapshot.title.trim() || "Sin título",
           content: snapshot.content,
           updated_at: new Date().toISOString()
         })
-        .eq("id", noteId);
+        .eq("id", noteId)
+        .eq("share_edit_version", shareBaseVersion.current)
+        .select("share_edit_version")
+        .maybeSingle();
+
+      if (!saveError && !savedRow) {
+        busy.current = false;
+        shareConflict.current = true;
+
+        setError(
+          "Otra persona modifico esta nota. " +
+          "Copia tus cambios locales antes de recargar."
+        );
+
+        return;
+      }
+
+      if (savedRow) {
+        shareBaseVersion.current =
+          savedRow.share_edit_version;
+      }
+
 
       busy.current = false;
 
@@ -573,6 +607,12 @@ export default function NoteEditor({ noteId, onBack }) {
         snapshot.title = "Sin título";
       }
 
+      if (
+        shareConflict.current ||
+        busy.current ||
+        shareBaseVersion.current == null
+      ) return;
+
       void supabase
         .from("workspace_notes")
         .update({
@@ -580,7 +620,17 @@ export default function NoteEditor({ noteId, onBack }) {
           content: snapshot.content,
           updated_at: new Date().toISOString()
         })
-        .eq("id", noteId);
+        .eq("id", noteId)
+        .eq("share_edit_version", shareBaseVersion.current)
+        .select("share_edit_version")
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (error || !data) {
+            console.warn(
+              "No se guardo el borrador al salir: conflicto."
+            );
+          }
+        });
     };
   }, [noteId]);
   function changeTitle(event) {
@@ -694,26 +744,19 @@ ${content}
 
   return (
     <div className="note-page note-rich-page">
-      <div className="note-rich-topbar">
-        <button
-          type="button"
-          className="note-back"
-          onClick={onBack}
-        >
-           Volver al proyecto
-        </button>
+      <div className="note-rich-topbar note-actions-bar">
+  <div className="note-actions-print">
+    <NotePrintButton
+            editor={editor}
+            title={title}
+            disabled={!loaded}
+          />
+  </div>
 
-        <div className="note-rich-downloads">
-          <button type="button" onClick={downloadHTML}
-                  disabled={!loaded}>
-            <Download size={16} /> Descargar HTML
-          </button>
-          <button type="button" onClick={downloadTXT}
-                  disabled={!loaded}>
-            <FileText size={16} /> Descargar TXT
-          </button>
-        </div>
-      </div>
+  <div className="note-actions-share">
+    {shareControl}
+  </div>
+</div>
 
       {!loaded && (
         <div className="note-message">
@@ -810,3 +853,8 @@ ${content}
     </div>
   );
 }
+
+export {
+  extensions as sharedNoteExtensions,
+  normalizeContent as normalizeSharedNoteContent
+};

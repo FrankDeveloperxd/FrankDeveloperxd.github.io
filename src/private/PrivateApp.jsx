@@ -826,8 +826,9 @@ export default function PrivateApp() {
 
         {noteId && (
   <>
-    <NoteShareControls noteId={noteId} user={user}/>
+    
     <NoteEditor
+            shareControl={<NoteShareControls noteId={noteId} user={user}/>}
                 key={noteId}
                 noteId={noteId}
                 onBack={closeWorkspaceNote}
