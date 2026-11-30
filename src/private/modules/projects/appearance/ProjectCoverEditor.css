@@ -194,9 +194,11 @@
   color: #fff !important;
   background-size: cover !important;
   background-position: center !important;
-  border-color: rgba(255,255,255,.15) !important;
+  border-color: transparent !important;
   overflow: hidden !important;
   min-height: 175px;
+  background-origin: border-box !important;
+  background-clip: border-box !important;
 }
 
 .private-root .private-card.pux-project-card.pux-with-cover h3,

@@ -1,8 +1,12 @@
+import { ProjectSidebarSection } from "./ProjectSidebarSection.jsx";
+import { ReceivedProjectNavigation } from "../../../modules/projects/sharing/ReceivedProjects.jsx";
 import "./ProjectNavigation.css";
 import React from "react";
 import Icon from "../../../shared/components/WorkspaceIcon.jsx";
 
 export default function ProjectNavigation({
+  receivedProjects = [], receivedProjectId, openReceivedProject,
+
   projects,
   projectCovers,
   project,
@@ -12,9 +16,8 @@ export default function ProjectNavigation({
 }) {
   return (
     <>
-      <div className="private-sidebar-group-label">PROYECTOS</div>
-
-          <div className="private-sidebar-projects">
+      <ProjectSidebarSection title="MIS PROYECTOS">
+<div className="private-sidebar-projects">
             {projects.map(item => (
               <button
                 type="button"
@@ -49,6 +52,15 @@ export default function ProjectNavigation({
               <span>Gestionar proyectos</span>
             </button>
           </div>
+</ProjectSidebarSection>
+      <ReceivedProjectNavigation
+        items={receivedProjects}
+        selectedId={receivedProjectId}
+        onOpen={item => {
+          openReceivedProject(item);
+          setSideOpen(false);
+        }}
+      />
     </>
   );
 }

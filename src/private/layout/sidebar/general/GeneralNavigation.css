@@ -54,3 +54,92 @@ html[data-workspace-theme="tinta"] body
 .private-sidebar-nav > .private-sidebar-link[data-module] > svg {
   color: var(--module-icon-bright) !important;
 }
+
+
+/* GENERAL NAVIGATION - LIGHT ACTIVE */
+
+#workspace-sidebar [data-module="dashboard"] {
+    --module-active-bg: #e7efff;
+}
+
+#workspace-sidebar [data-module="projects"] {
+    --module-active-bg: #e8effc;
+}
+
+#workspace-sidebar [data-module="calendar"] {
+    --module-active-bg: #f0e9fa;
+}
+
+#workspace-sidebar [data-module="habits"] {
+    --module-active-bg: #e1f3ef;
+}
+
+#workspace-sidebar [data-module="vault"] {
+    --module-active-bg: #fae8ee;
+}
+
+/* Fondo seleccionado y hover */
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar
+.private-sidebar-nav > .private-sidebar-link[data-module].active,
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar
+.private-sidebar-nav > .private-sidebar-link[data-module].active:hover {
+    background: var(--module-active-bg, #e8effc) !important;
+    background-image: none !important;
+    border-color: transparent !important;
+    color: var(--module-icon, #334155) !important;
+    box-shadow: none !important;
+    font-weight: 650 !important;
+}
+
+/* Corregir el texto blanco heredado */
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar
+.private-sidebar-nav > .private-sidebar-link[data-module].active span {
+    color: var(--module-icon, #334155) !important;
+}
+
+/* Conservar el color del icono */
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar
+.private-sidebar-nav > .private-sidebar-link[data-module].active svg {
+    color: var(--module-icon, #334155) !important;
+    stroke: currentColor !important;
+}
+
+
+/* LIGHT PROJECT CONTEXT V2 */
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar:has(
+  .private-sidebar-projects > .private-project-link.active-project
+)
+.private-sidebar-nav > .private-sidebar-link[title="Proyectos"],
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar:has(
+  .private-sidebar-projects > .private-project-link.active-project
+)
+.private-sidebar-nav > .private-sidebar-link[title="Proyectos"]:hover {
+  background: #e8effc !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  color: #2458c6 !important;
+  box-shadow: none !important;
+  font-weight: 650 !important;
+}
+
+html:not([data-workspace-theme="tinta"]) body
+.private-root #workspace-sidebar:has(
+  .private-sidebar-projects > .private-project-link.active-project
+)
+.private-sidebar-nav > .private-sidebar-link[title="Proyectos"]
+:is(svg, span) {
+  color: #2458c6 !important;
+  stroke: currentColor !important;
+}

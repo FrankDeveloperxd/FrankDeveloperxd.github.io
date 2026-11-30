@@ -1,3 +1,8 @@
+import {
+  useReceivedProjects,
+  ReceivedProjectList,
+  ReceivedProjectView
+} from "./modules/projects/sharing/ReceivedProjects.jsx";
 import "./theme/WorkspaceTheme.jsx";
 import WorkspaceDashboard from "./modules/dashboard/WorkspaceDashboard.jsx";
 import { confirmWorkspace } from "./shared/feedback/workspaceFeedback.js";
@@ -101,6 +106,14 @@ export default function PrivateApp() {
   const lastWorkspaceOwner = useWorkspaceRef(null);
   const [ready, setReady] = useState(false);
   const [authorized, setAuthorized] = useState(null);
+
+  const receivedProjects = useReceivedProjects(
+    user?.id,
+    authorized
+  );
+
+  const [receivedProjectId, setReceivedProjectId] =
+    useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -354,6 +367,15 @@ export default function PrivateApp() {
       setView(nextView);
       return;
     }
+    if (nextView === "shared-project" && projectId) {
+      leaveWorkspaceNote();
+      setReceivedProjectId(projectId);
+      setProject(null);
+      setBoard(null);
+      setView("shared-project");
+      return;
+    }
+
     if (nextView !== "project" && nextView !== "board") return;
     if (!projectId) return;
     let active = true;
@@ -394,6 +416,20 @@ export default function PrivateApp() {
     })();
     return () => { active = false; };
   }, [authorized, user?.id]);
+  function openReceivedProject(item) {
+    if (!item?.id) return;
+
+    leaveWorkspaceNote();
+    rememberWorkspaceRoute("shared-project", item.id);
+
+    setReceivedProjectId(item.id);
+    setProject(null);
+    setBoard(null);
+    setView("shared-project");
+    setSideOpen(false);
+    setError("");
+  }
+
   function openHome() {
     leaveWorkspaceNote();
     rememberWorkspaceRoute("home");
@@ -794,6 +830,9 @@ export default function PrivateApp() {
         )}
 
         <WorkspaceSidebar
+  receivedProjects={receivedProjects}
+  receivedProjectId={view === "shared-project" ? receivedProjectId : null}
+  openReceivedProject={openReceivedProject}
           sideOpen={sideOpen}
           setSideOpen={setSideOpen}
           setSideCollapsed={setSideCollapsed}
@@ -814,7 +853,8 @@ export default function PrivateApp() {
           <main className="private-main">
 
 {/* WORKSPACE NOTE BREADCRUMB V2 */}
-        <WorkspaceBreadcrumbs
+        {view !== "shared-project" && (
+    <WorkspaceBreadcrumbs
           view={view}
           project={project}
           board={board}
@@ -823,10 +863,22 @@ export default function PrivateApp() {
           openProjects={openProjects}
           openProject={openProject}
         />
+  )}
+
+  {!noteId && view === "shared-project" && receivedProjectId && (
+    <ReceivedProjectView
+      user={user}
+      openHome={openHome}
+      key={user.id + ":" + receivedProjectId}
+      userId={user.id}
+      projectId={receivedProjectId}
+      onBack={openProjects}
+    />
+  )}
 
         {noteId && (
   <>
-    
+
     <NoteEditor
             shareControl={<NoteShareControls noteId={noteId} user={user}/>}
                 key={noteId}
@@ -901,6 +953,11 @@ export default function PrivateApp() {
               showProjectRename={showProjectRename}
               showProjectDelete={showProjectDelete}
             />
+            <ReceivedProjectList
+              items={receivedProjects}
+              onOpen={openReceivedProject}
+            />
+
         </>}
 
         {!noteId && view === "project" && project && (

@@ -1,3 +1,4 @@
+import { createProjectTaskClient } from "../sharing/projectWorkspaceAccess.js";
 import { readCachedTasks, saveCachedTasks } from "./workspaceTaskCache.js";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -259,14 +260,20 @@ function kanbanCollision(args) {
 
   return closestCorners(args);
 }
-export default function KanbanBoard({ board, user }) {
+export default function KanbanBoard({ board, user, sharedProject }) {
+  const shared = Boolean(sharedProject);
+  const readOnly = sharedProject?.sharedRole === "read";
+
+  const taskClient = shared
+    ? createProjectTaskClient(sharedProject.id, board.id)
+    : supabase;
   const [viewMode, setViewMode] = useViewMode(
     user.id,
     "kanban:" + board.id
   );
-  const [tasks, setTasks] = useState(() => readCachedTasks(user.id, board.id) || []);
+  const [tasks, setTasks] = useState(() => (shared ? null : readCachedTasks(user.id, board.id)) || []);
   const [newTitle, setNewTitle] = useState("");
-  const [loading, setLoading] = useState(() => readCachedTasks(user.id, board.id) === null);
+  const [loading, setLoading] = useState(() => (shared ? null : readCachedTasks(user.id, board.id)) === null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null);
@@ -276,6 +283,11 @@ export default function KanbanBoard({ board, user }) {
   const [editTitle, setEditTitle] = useState("");
   const [editHours, setEditHours] = useState("");
   const [activeId, setActiveId] = useState(null);
+
+  const sharedBusy = useRef(false);
+
+  sharedBusy.current =
+    working || deleteBusy || Boolean(activeId);
   const kanbanScrollRef = useRef(null);
 
   /* KANBAN SCROLL CHAINING START */
@@ -441,14 +453,17 @@ export default function KanbanBoard({ board, user }) {
   }, []);
 
   async function refresh() {
-    const { data, error: e } = await supabase
+    const { data, error: e } = await taskClient
       .from("workspace_tasks")
       .select("*")
       .eq("board_id", board.id)
       .order("position", { ascending: true })
       .order("created_at", { ascending: true });
 
-    if (e) setError(e.message);
+    if (e) {
+      if (shared) setTasks([]);
+      setError(e.message);
+    }
     else {
       setTasks(data || []);
       setError("");
@@ -457,19 +472,33 @@ export default function KanbanBoard({ board, user }) {
   }
 
   useEffect(() => {
-    const cached = readCachedTasks(user.id, board.id);
+    const cached = (shared ? null : readCachedTasks(user.id, board.id));
     setTasks(cached || []);
     setLoading(cached === null);
     void refresh();
   }, [board.id, user.id]);
 
   useEffect(() => {
-    if (!loading) saveCachedTasks(user.id, board.id, tasks);
+    if (!shared && !loading) saveCachedTasks(user.id, board.id, tasks);
   }, [tasks, loading, board.id, user.id]);
 
   /* KANBAN REALTIME START */
 
   useEffect(() => {
+    if (shared) {
+      const timer = setInterval(() => {
+        if (
+          document.visibilityState === "visible" &&
+          !sharedBusy.current &&
+          !mutationRef.current
+        ) {
+          void refresh();
+        }
+      }, 2000);
+
+      return () => clearInterval(timer);
+    }
+
     let active = true;
 
     const channel = supabase
@@ -540,6 +569,7 @@ export default function KanbanBoard({ board, user }) {
 
   async function createTask(e) {
     e.preventDefault();
+    if (readOnly) return;
 
     const title = newTitle.trim();
     if (!title || working) return;
@@ -548,7 +578,7 @@ export default function KanbanBoard({ board, user }) {
 
     const optimistic = {
       id: temporaryId,
-      owner_id: user.id,
+      owner_id: board.owner_id || user.id,
       board_id: board.id,
       title,
       status: "todo",
@@ -567,10 +597,10 @@ export default function KanbanBoard({ board, user }) {
     setNewTitle("");
     setTasks(current => [...current, optimistic]);
 
-    const { data, error: createError } = await supabase
+    const { data, error: createError } = await taskClient
       .from("workspace_tasks")
       .insert({
-        owner_id: user.id,
+        owner_id: board.owner_id || user.id,
         board_id: board.id,
         title,
         status: "todo",
@@ -607,6 +637,7 @@ export default function KanbanBoard({ board, user }) {
   }
 
   function openEdit(task) {
+    if (readOnly) return;
     setEditing(task);
     setEditTitle(task.title);
     setEditHours(
@@ -618,6 +649,7 @@ export default function KanbanBoard({ board, user }) {
 
   async function saveEdit(e) {
     e.preventDefault();
+    if (readOnly) return;
     if (!editing || !editTitle.trim() || working) return;
 
     const hours = editHours.trim() === ""
@@ -629,7 +661,7 @@ export default function KanbanBoard({ board, user }) {
     }
 
     setWorking(true);
-    const { error: e2 } = await supabase
+    const { error: e2 } = await taskClient
       .from("workspace_tasks")
       .update({
         title: editTitle.trim(),
@@ -647,16 +679,18 @@ export default function KanbanBoard({ board, user }) {
   }
 
   function deleteTask(task) {
+    if (readOnly) return;
     setConfirmTask(task);
   }
 
   async function confirmDelete() {
+    if (readOnly) return;
     if (!confirmTask || deleteBusy) return;
     const task = confirmTask;
     setDeleteBusy(true);
     setError("");
     try {
-      const { error: removeError } = await supabase.from("workspace_tasks")
+      const { error: removeError } = await taskClient.from("workspace_tasks")
         .delete().eq("id", task.id).eq("board_id", board.id);
       if (removeError) throw removeError;
       setConfirmTask(null);
@@ -674,6 +708,7 @@ export default function KanbanBoard({ board, user }) {
   /* KANBAN PRIORITY V1 */
 
   async function pauseTask(task) {
+    if (readOnly) return;
     const current = Date.now();
     const next = task.is_paused
       ? {
@@ -693,7 +728,7 @@ export default function KanbanBoard({ board, user }) {
       item.id === task.id ? { ...item, ...next } : item
     ));
 
-    const { error: pauseError } = await supabase
+    const { error: pauseError } = await taskClient
       .from("workspace_tasks")
       .update(next)
       .eq("id", task.id)
@@ -708,6 +743,7 @@ export default function KanbanBoard({ board, user }) {
   }
 
   async function changePriority(task, priority) {
+    if (readOnly) return;
     setPriorityOpenId(null);
 
     if (task.priority === priority) return;
@@ -719,7 +755,7 @@ export default function KanbanBoard({ board, user }) {
       item.id === task.id ? { ...item, priority } : item
     ));
 
-    const { error: priorityError } = await supabase
+    const { error: priorityError } = await taskClient
       .from("workspace_tasks")
       .update({ priority })
       .eq("id", task.id)
@@ -770,6 +806,7 @@ export default function KanbanBoard({ board, user }) {
   /* KANBAN STABLE MOVEMENT V2 */
 
   async function moveCard(event) {
+    if (readOnly) return;
     setActiveId(null);
 
     if (mutationRef.current) return;
@@ -889,7 +926,7 @@ export default function KanbanBoard({ board, user }) {
           const changedStatus =
             isMoving && source !== destination;
 
-          return supabase
+          return taskClient
             .from("workspace_tasks")
             .update({
               status: task.status,
@@ -932,7 +969,7 @@ export default function KanbanBoard({ board, user }) {
   const activeTask = tasks.find(t => t.id === activeId);
 
   return (
-    <div className="kb-root" ref={kanbanScrollRef}>
+    <div className={"kb-root" + (readOnly ? " wps-kanban-reader" : "")} ref={kanbanScrollRef}>
       <header className="kb-heading wvm-heading">
         <div>
           <span className="kb-eyebrow">TABLERO KANBAN</span>
@@ -974,7 +1011,7 @@ export default function KanbanBoard({ board, user }) {
       ) : viewMode === "list" ? (
         <KanbanList
           tasks={stages.flatMap(stage => ordered(stage.id))}
-          busy={working || deleteBusy}
+          busy={readOnly || working || deleteBusy}
           deletingId={deletingId}
           formatTime={task => {
             const total = elapsed(task, now);
@@ -1003,7 +1040,7 @@ export default function KanbanBoard({ board, user }) {
         />
       ) : (
         <DndContext
-          sensors={sensors}
+          sensors={readOnly ? [] : sensors}
           collisionDetection={kanbanCollision}
           onDragStart={e => setActiveId(e.active.id)}
           onDragCancel={() => setActiveId(null)}

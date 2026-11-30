@@ -117,7 +117,7 @@
   background: #6483f8;
 }
 
-.kb-doing .kb-column-dot { background: #eda12e; }
+.kb-doing .kb-column-dot { background: #0891B2; }
 .kb-done .kb-column-dot { background: #17a880; }
 
 .kb-count {
@@ -637,7 +637,7 @@
   border-left: 4px solid #18a477;
 }
 .kb-card.kb-priority-medium {
-  border-left: 4px solid #e6a536;
+  border-left: 4px solid #0891B2;
 }
 .kb-card.kb-priority-high {
   border-left: 4px solid #df5264;
@@ -691,7 +691,7 @@
 }
 
 .kb-green { background: #18a477; }
-.kb-yellow { background: #e6a536; }
+.kb-yellow { background: #0891B2; }
 .kb-red { background: #df5264; }
 
 @keyframes kbPriorityPop {

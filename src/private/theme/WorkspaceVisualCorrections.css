@@ -48,7 +48,7 @@ html[data-workspace-theme] body .private-root::selection,
 html[data-workspace-theme] body .private-root ::selection { background:#3159b7; color:#fff; text-shadow:none; }
 /* Priority borders were being overwritten by the theme's generic border-color. */
 html body .private-root .kb-card.kb-priority-low { border-left:4px solid #18a477 !important; }
-html body .private-root .kb-card.kb-priority-medium { border-left:4px solid #e6a536 !important; }
+html body .private-root .kb-card.kb-priority-medium { border-left:4px solid #0891B2 !important; }
 html body .private-root .kb-card.kb-priority-high { border-left:4px solid #df5264 !important; }
 html[data-workspace-theme="tinta"] body .private-root .kb-root .kb-column { background:#17191e; border-color:#353842; }
 html[data-workspace-theme="tinta"] body .private-root .kb-root .kb-card { background:#262830; border-top-color:#454854; border-right-color:#454854; border-bottom-color:#454854; }

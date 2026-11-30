@@ -1,3 +1,11 @@
+
+import {
+  useActivityPalette,
+  ActivityProjectFilter,
+  ActivityTypeFilter,
+  ActivityPalettePicker
+} from "./ActivityStudioControls.jsx";
+
 /* WORKSPACE ACTIVITY V2 */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Activity, Flame, CalendarDays } from "lucide-react";
@@ -46,6 +54,8 @@ function readCache(userId) {
 }
 
 export default function WorkspaceActivity({ userId, projects = [] }) {
+  const [activityPalette, setActivityPalette] = useActivityPalette(userId);
+
   const [rows, setRows] = useState(() => readCache(userId) || []);
   const [loading, setLoading] = useState(() => readCache(userId) === null);
   const [error, setError] = useState("");
@@ -228,29 +238,14 @@ export default function WorkspaceActivity({ userId, projects = [] }) {
   }, {});
 
   return (
-    <section className="wa-root" aria-label="Actividad del espacio personal">
+    <section data-activity-studio="solid" data-activity-palette={activityPalette} className="wa-root" aria-label="Actividad del espacio personal">
       <header className="wa-heading">
         <div>
           <span className="wa-eyebrow"><Activity size={14} /> TU CONSTANCIA</span>
           <h2>Actividad del workspace</h2>
           <p>Un día a la vez. Tus avances de los últimos 12 meses.</p>
         </div>
-        <div className="wa-filters">
-          <select aria-label="Filtrar actividad por proyecto"
-            value={projectId} onChange={event => setProjectId(event.target.value)}>
-            <option value="">Todos los proyectos</option>
-            {projects.map(project => (
-              <option key={project.id} value={project.id}>{project.title}</option>
-            ))}
-          </select>
-          <select aria-label="Filtrar tipo de actividad"
-            value={kind} onChange={event => setKind(event.target.value)}>
-            <option value="">Toda la actividad</option>
-            {Object.entries(TYPES).map(([value, label]) => (
-              <option key={value} value={value}>{label}</option>
-            ))}
-          </select>
-        </div>
+        <></>
       </header>
 
       <div className="wa-stats">
@@ -258,6 +253,33 @@ export default function WorkspaceActivity({ userId, projects = [] }) {
         <div><CalendarDays size={17} /><strong>{data.activeDays}</strong><span>días activos</span></div>
         <div><Flame size={17} /><strong>{data.streak}</strong><span>días de racha actual</span></div>
       </div>
+
+<div className="was-toolbar">
+
+  <ActivityProjectFilter projects={projects} aria-label="Filtrar actividad por proyecto"
+            value={projectId} onChange={event => setProjectId(event.target.value)}>
+            <option value="">Todos los proyectos</option>
+            {projects.map(project => (
+              <option key={project.id} value={project.id}>{project.title}</option>
+            ))}
+          </ActivityProjectFilter>
+
+  <ActivityTypeFilter  aria-label="Filtrar tipo de actividad"
+            value={kind} onChange={event => setKind(event.target.value)}>
+            <option value="">Toda la actividad</option>
+            {Object.entries(TYPES).map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </ActivityTypeFilter>
+
+  <ActivityPalettePicker
+    value={activityPalette}
+    onChange={setActivityPalette}
+  />
+
+</div>
+
+
 
       {error && <p className="wa-error" role="alert">{error}</p>}
 

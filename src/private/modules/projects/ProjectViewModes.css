@@ -114,9 +114,9 @@ html body .private-root .private-main .ps-grid.wvm-service-list {
   --psl-edit: #15803d;
   --psl-delete: #c83249;
   --psl-todo: #2458c6;
-  --psl-doing: #925b08;
+  --psl-doing: #0891B2;
   --psl-todo-text: #2458c6;
-  --psl-doing-text: #925b08;
+  --psl-doing-text: #0E7490;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) !important;
@@ -148,7 +148,7 @@ html[data-workspace-theme="tinta"] body
   --psl-edit: #73d4a4;
   --psl-delete: #ff8598;
   --psl-todo-text: #9bbcff;
-  --psl-doing-text: #f2bd62;
+  --psl-doing-text: #67E8F9;
 }
 
 /* Estructura comun para encabezado y filas. */

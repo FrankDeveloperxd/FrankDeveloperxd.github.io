@@ -9,3 +9,192 @@ html body .private-root #workspace-sidebar
     color: var(--folder-accent, #0a84ff) !important;
     stroke: currentColor !important;
 }
+
+/* SIDEBAR PROJECT SECTIONS V2 */
+
+html body .private-root #workspace-sidebar
+.wps-shared-heading {
+  margin-top: 10px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid #e2e8f0;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root #workspace-sidebar
+.wps-shared-heading {
+  border-color: var(--t-line, #30323a);
+}
+
+html body .private-root #workspace-sidebar
+.wps-shared-navigation {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html body .private-root #workspace-sidebar
+.wps-shared-empty {
+  margin: 0;
+  padding: 7px 11px 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root #workspace-sidebar
+.wps-shared-empty {
+  color: #a2a6b4;
+}
+
+@media (min-width: 801px) {
+  html body .private-root .is-collapsed
+  #workspace-sidebar .wps-shared-empty {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  html body .private-root #workspace-sidebar
+  .wps-shared-heading {
+    margin-top: 8px !important;
+    padding-top: 12px !important;
+  }
+}
+
+
+/* COLLAPSIBLE SHARED PROJECTS V1 */
+
+html body .private-root #workspace-sidebar
+.wps-sidebar-section {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html body .private-root #workspace-sidebar
+.wps-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+
+  width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
+
+  margin: 9px 0 3px;
+  padding: 8px 11px;
+
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+
+  color: #64748b;
+  text-align: left;
+
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .07em;
+
+  cursor: pointer;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root #workspace-sidebar
+.wps-section-toggle {
+  color: #a2a6b4;
+}
+
+html body .private-root #workspace-sidebar
+.wps-section-toggle:hover {
+  background: rgba(100, 116, 139, .09);
+}
+
+html body .private-root #workspace-sidebar
+.wps-section-toggle > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wps-section-chevron {
+  flex-shrink: 0;
+  transition: transform .15s ease;
+}
+
+.wps-section-chevron.is-folded {
+  transform: rotate(-90deg);
+}
+
+html body .private-root #workspace-sidebar
+.wps-section-body {
+  width: 100%;
+  min-width: 0;
+}
+
+html body .private-root #workspace-sidebar
+.wps-section-body[hidden] {
+  display: none !important;
+}
+
+html body .private-root #workspace-sidebar
+.private-project-link > .wps-outgoing-indicator {
+  margin-left: auto;
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 13px !important;
+  color: #64748b !important;
+}
+
+html[data-workspace-theme="tinta"] body
+.private-root #workspace-sidebar
+.private-project-link > .wps-outgoing-indicator {
+  color: #a2a6b4 !important;
+}
+
+html body .private-root #workspace-sidebar
+.private-project-link.active-project >
+.wps-outgoing-indicator {
+  color: #ffffff !important;
+}
+
+/* Menu plegado de escritorio */
+
+@media (min-width: 801px) {
+  html body .private-root .is-collapsed
+  #workspace-sidebar .wps-section-toggle {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  html body .private-root .is-collapsed
+  #workspace-sidebar .wps-section-toggle > span,
+
+  html body .private-root .is-collapsed
+  #workspace-sidebar .wps-outgoing-indicator {
+    display: none !important;
+  }
+}
+
+/* Tablets y celulares */
+
+@media (max-width: 800px) {
+  html body .private-root #workspace-sidebar
+  .wps-section-toggle {
+    min-height: 40px;
+    margin-top: 6px;
+    padding: 9px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wps-section-chevron {
+    transition: none;
+  }
+}

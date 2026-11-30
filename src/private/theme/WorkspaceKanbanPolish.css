@@ -3,11 +3,11 @@
 
 html body .private-root .kb-root {
   --kb-status-todo: #2458c6;
-  --kb-status-doing: #925b08;
+  --kb-status-doing: #0891B2;
   --kb-status-done: #087653;
 
   --kb-priority-high: #c83249;
-  --kb-priority-medium: #9c6206;
+  --kb-priority-medium: #0E7490;
   --kb-priority-low: #117b53;
 
   --kb-lane-surface: #e7ebf2;
@@ -25,7 +25,7 @@ html body .private-root .kb-root {
   --kb-edit: #15803d;
   --kb-delete: #c83249;
 
-  --kb-time-active: #925b08;
+  --kb-time-active: var(--kb-priority-medium);
   --kb-time-done: #087653;
 }
 
@@ -44,13 +44,13 @@ html[data-workspace-theme="tinta"] body
   --kb-control-hover: #4b5361;
 
   --kb-priority-high: #ff8598;
-  --kb-priority-medium: #f2bd62;
+  --kb-priority-medium: #67E8F9;
   --kb-priority-low: #7eddb4;
 
   --kb-edit: #73d4a4;
   --kb-delete: #ff8598;
 
-  --kb-time-active: #f2bd62;
+  --kb-time-active: var(--kb-priority-medium);
   --kb-time-done: #8ce1c4;
 }
 

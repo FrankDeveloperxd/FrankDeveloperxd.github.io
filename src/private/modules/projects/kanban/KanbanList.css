@@ -14,7 +14,7 @@
   --kbl-shadow: rgba(21,37,60,.13);
 
   --kbl-high: #c83249;
-  --kbl-medium: #9c6206;
+  --kbl-medium: #0E7490;
   --kbl-low: #117b53;
 
   container-type: inline-size;
@@ -45,7 +45,7 @@ html[data-workspace-theme="tinta"]
   --kbl-shadow: rgba(0,0,0,.4);
 
   --kbl-high: #ff8598;
-  --kbl-medium: #f2bd62;
+  --kbl-medium: #67E8F9;
   --kbl-low: #7eddb4;
 }
 
@@ -220,7 +220,7 @@ html[data-workspace-theme="tinta"]
 .private-root .kbl-jira
 .kbl-tab:not([aria-pressed="true"]).kbl-tab-doing
 .kbl-tab-dot {
-  background: #f2bd62;
+  background: #0891B2;
 }
 
 html[data-workspace-theme="tinta"]

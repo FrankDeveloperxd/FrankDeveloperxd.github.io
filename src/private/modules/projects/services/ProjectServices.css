@@ -748,7 +748,7 @@
 }
 
 .ps-task-count-todo { color: #8b5cf6; }
-.ps-task-count-doing { color: #ca8a04; }
+.ps-task-count-doing { color: #0E7490; }
 
 .ps-task-count-dot {
   width: 7px;
@@ -759,7 +759,7 @@
 }
 
 .ps-task-count-doing .ps-task-count-dot {
-  background: #eab308;
+  background: #0891B2;
 }
 
 /* Reservar una fila superior para los contadores. */

@@ -1,11 +1,21 @@
+import { SidebarProjectsProvider } from "./projects/ProjectSidebarSection.jsx";
 import React from "react";
 import GeneralNavigation from "./general/GeneralNavigation.jsx";
 import ProjectNavigation from "./projects/ProjectNavigation.jsx";
 import Icon from "../../shared/components/WorkspaceIcon.jsx";
 
-export default function WorkspaceSidebar({ sideOpen, setSideOpen, setSideCollapsed, view, openHome, openProjects, openCalendar, openHabits, openVault, projects, projectCovers, project, openProject, signOut }) {
+export default function WorkspaceSidebar({
+  receivedProjects, receivedProjectId, openReceivedProject,
+ sideOpen, setSideOpen, setSideCollapsed, view, openHome, openProjects, openCalendar, openHabits, openVault, projects, projectCovers, project, openProject, signOut }) {
   return (
-        <aside
+        <SidebarProjectsProvider value={{
+projects: projects,
+projectCovers: projectCovers,
+project: project,
+openProject: openProject,
+setSideOpen: setSideOpen
+}}>
+<aside
           id="workspace-sidebar"
           className={`private-sidebar ${sideOpen ? "is-open" : ""}`}
           aria-label="Navegacion del espacio privado"
@@ -48,6 +58,9 @@ export default function WorkspaceSidebar({ sideOpen, setSideOpen, setSideCollaps
           />
 
           <ProjectNavigation
+  receivedProjects={receivedProjects}
+  receivedProjectId={receivedProjectId}
+  openReceivedProject={openReceivedProject}
             projects={projects}
             projectCovers={projectCovers}
             project={project}
@@ -74,5 +87,6 @@ export default function WorkspaceSidebar({ sideOpen, setSideOpen, setSideCollaps
             </button>
           </div>
         </aside>
+</SidebarProjectsProvider>
   );
 }

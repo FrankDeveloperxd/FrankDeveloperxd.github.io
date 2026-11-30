@@ -1,3 +1,5 @@
+import { projectWorkspaceAction } from "../sharing/projectWorkspaceAccess.js";
+import ProjectShareButton from "../sharing/ProjectShareButton.jsx";
 import { X as WorkspaceCloseIcon } from "lucide-react";
 // WORKSPACE USER ISOLATION V1
 import {
@@ -34,12 +36,56 @@ function readTaskCounts(ownerId, boardId) {
   }
 }
 
-function ProjectTaskCounters({ boardId, ownerId }) {
+function ProjectTaskCounters({
+    boardId,
+    ownerId,
+    sharedProjectId
+  }) {
   const [counts, setCounts] = useState(
     () => readTaskCounts(ownerId, boardId)
   );
 
   useEffect(() => {
+    if (sharedProjectId) {
+      let active = true;
+      let running = false;
+
+      async function refreshSharedCounts() {
+        if (!active || running) return;
+        if (document.visibilityState !== "visible") return;
+
+        running = true;
+
+        try {
+          const board = await projectWorkspaceAction(
+            sharedProjectId, "kanban", "read", boardId
+          );
+
+          if (active) {
+            const tasks = board.tasks || [];
+
+            setCounts({
+              todo: tasks.filter(t => t.status === "todo").length,
+              doing: tasks.filter(t => t.status === "doing").length
+            });
+          }
+        } catch {
+          if (active) setCounts(null);
+        } finally {
+          running = false;
+        }
+      }
+
+      void refreshSharedCounts();
+
+      const timer = setInterval(refreshSharedCounts, 5000);
+
+      return () => {
+        active = false;
+        clearInterval(timer);
+      };
+    }
+
     let active = true;
     let revision = 0;
     let debounce;
@@ -147,7 +193,7 @@ function ProjectTaskCounters({ boardId, ownerId }) {
       document.removeEventListener("visibilitychange", onVisibility);
       void supabase.removeChannel(channel);
     };
-  }, [boardId, ownerId]);
+  }, [boardId, ownerId, sharedProjectId]);
 
   return (
     <div className="ps-task-counts" role="group" aria-label="Tareas del tablero">
@@ -189,6 +235,12 @@ const OPTIONS = [
 ];
 
 export default function ProjectServices({ project, user, onOpenBoard, onOpenNote }) {
+  const shared = Boolean(project.sharedRole);
+
+  const canManage = !shared || (
+    project.sharedRole === "edit" &&
+    project.sharedScope === "all"
+  );
   const [viewMode, setViewMode] = useViewMode(
     user.id,
     "project:" + project.id
@@ -196,19 +248,19 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   /* PROJECT SERVICES CACHE V2 */
 
   const [boards, setBoards] = useState(() =>
-    (getCachedProjectServices(user.id, project.id) || [])
+    ((shared ? null : getCachedProjectServices(user.id, project.id)) || [])
       .filter(item => item.kind === "kanban")
       .map(({ kind, ...item }) => item)
   );
 
   const [notes, setNotes] = useState(() =>
-    (getCachedProjectServices(user.id, project.id) || [])
+    ((shared ? null : getCachedProjectServices(user.id, project.id)) || [])
       .filter(item => item.kind === "note")
       .map(({ kind, ...item }) => item)
   );
 
   const [loading, setLoading] = useState(
-    () => getCachedProjectServices(user.id, project.id) === null
+    () => (shared ? null : getCachedProjectServices(user.id, project.id)) === null
   );
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState(null);
@@ -220,6 +272,25 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
 
   async function refresh() {
     const projectId = project.id;
+
+    if (shared) {
+      try {
+        const result = await projectWorkspaceAction(
+          projectId, "project"
+        );
+
+        setBoards(result.boards || []);
+        setNotes(result.notes || []);
+
+      } catch {
+        setBoards([]);
+        setNotes([]);
+      } finally {
+        setLoading(false);
+      }
+
+      return;
+    }
 
     const [boardsResult, notesResult] = await Promise.all([
       supabase.from("workspace_boards")
@@ -263,7 +334,7 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   }
 
   useEffect(() => {
-    const cached = getCachedProjectServices(user.id, project.id);
+    const cached = (shared ? null : getCachedProjectServices(user.id, project.id));
 
     setEditingNote(null);
 
@@ -292,19 +363,34 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
     void refresh();
   }, [project.id, user.id]);
 
+  useEffect(() => {
+    if (!shared) return;
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void refresh();
+      }
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [project.id, user.id, shared]);
+
   function createModal() {
+    if (!canManage) return;
     setType("kanban");
     setTitle("");
     setModal({ action: "create" });
   }
 
   function renameModal(item) {
+    if (!canManage) return;
     setTitle(item.title);
     setType(item.kind);
     setModal({ action: "rename", item });
   }
 
   function deleteModal(item) {
+    if (!canManage) return;
     setModal({ action: "delete", item });
   }
 
@@ -330,7 +416,38 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
     event.preventDefault();
 
     const name = title.trim();
-    if (!name || busy) return;
+    if (!name || busy || !canManage) return;
+
+    if (shared) {
+      setBusy(true);
+
+      try {
+        const editing = modal?.action === "rename";
+
+        await projectWorkspaceAction(
+          project.id,
+          editing ? modal.item.kind : type,
+          editing ? "rename_service" : "create_service",
+          editing ? modal.item.id : null,
+          { title: name }
+        );
+
+        setModal(null);
+
+        await refresh();
+
+        notifyWorkspace("success",
+          editing ? "Nombre actualizado." : "Servicio creado."
+        );
+
+      } catch (error) {
+        notifyWorkspace("error", error.message);
+      } finally {
+        setBusy(false);
+      }
+
+      return;
+    }
     if (!user?.id || !project?.id || project.owner_id !== user.id) {
       notifyWorkspace("error", "El proyecto seleccionado no pertenece a esta cuenta. Regresa a Proyectos y vuelve a abrirlo.");
       return;
@@ -403,7 +520,32 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   }
 
   async function removeService() {
-    if (!modal?.item || busy) return;
+    if (!modal?.item || busy || !canManage) return;
+
+    if (shared) {
+      setBusy(true);
+
+      try {
+        await projectWorkspaceAction(
+          project.id,
+          modal.item.kind,
+          "delete_service",
+          modal.item.id
+        );
+
+        setModal(null);
+        await refresh();
+
+        notifyWorkspace("success", "Servicio eliminado.");
+
+      } catch (error) {
+        notifyWorkspace("error", error.message);
+      } finally {
+        setBusy(false);
+      }
+
+      return;
+    }
 
     setBusy(true);
     const item = modal.item;
@@ -465,7 +607,7 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   });
 
   return (
-    <section className="ps-root">
+    <section className={"ps-root" + (!canManage ? " wps-no-manage" : "")}>
       <div className="ps-heading wvm-heading">
         <div>
           <span className="ps-eyebrow">ESPACIO DE PROYECTO</span>
@@ -473,6 +615,9 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
           <p>Organiza las herramientas que necesita este proyecto.</p>
         </div>
         <div className="wvm-heading-actions">
+          {project.owner_id === user.id && (
+            <ProjectShareButton project={project}/>
+          )}
           <ViewModeSelector value={viewMode} onChange={setViewMode}/>
           <button type="button" className="ps-add" onClick={createModal}>
             <Plus size={17}/> Añadir servicio
@@ -561,7 +706,11 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
               </button>
 
               {item.kind === "kanban" ? (
-                <ProjectTaskCounters boardId={item.id} ownerId={user.id} />
+                <ProjectTaskCounters
+    boardId={item.id}
+    ownerId={user.id}
+    sharedProjectId={shared ? project.id : null}
+  />
               ) : viewMode === "list" ? (
                 <div className="ps-list-not-applicable"
                   aria-label="No aplica a blocs de notas">

@@ -7,25 +7,34 @@ const BUCKET = "note-images";
 const imageUrls = new Map();
 
 async function privateImageUrl(path) {
-  const cached = imageUrls.get(path);
+  const { data: sessionData } = await supabase.auth.getSession();
+
+  const userId = sessionData.session?.user?.id;
+
+  if (!userId) throw new Error("Sesion no disponible.");
+
+  const cacheKey = userId + ":" + path;
+  const ownImage = path.startsWith(userId + "/");
+
+  const cached = imageUrls.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.promise;
 
   const promise = supabase.storage.from(BUCKET)
-    .createSignedUrl(path, 7200)
+    .createSignedUrl(path, ownImage ? 7200 : 60)
     .then(({ data, error }) => {
       if (error) throw error;
       return data.signedUrl;
     });
 
-  imageUrls.set(path, {
+  imageUrls.set(cacheKey, {
     promise,
-    expires: Date.now() + 3600000
+    expires: Date.now() + (ownImage ? 3600000 : 40000)
   });
 
   try {
     return await promise;
   } catch (error) {
-    imageUrls.delete(path);
+    imageUrls.delete(cacheKey);
     throw error;
   }
 }
@@ -110,6 +119,8 @@ export const NotePrivateImage = Image.extend({
           view.dom.removeAttribute("data-image-error");
         } catch (error) {
           if (active && revision === request) {
+            currentUrl = "";
+            element?.removeAttribute("src");
             view.dom.setAttribute("data-image-error", "true");
             console.error("Imagen privada:", error);
           }
@@ -159,7 +170,7 @@ export const NotePrivateImage = Image.extend({
       void resolveSource();
       const timer = window.setInterval(() => {
         if (document.visibilityState === "visible") void resolveSource();
-      }, 3600000);
+      }, 45000);
 
       return view;
     };

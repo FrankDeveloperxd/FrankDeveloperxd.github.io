@@ -1,3 +1,8 @@
+import DOMPurify from "dompurify";
+import {
+  projectWorkspaceAction,
+  saveProjectNote
+} from "../projects/sharing/projectWorkspaceAccess.js";
 import NotePrintButton from "./printing/NotePrintButton.jsx";
 import { scheduleNoteImageCleanup } from "./noteImageCleanup.js";
 /* NOTE IMAGES V1 */
@@ -101,7 +106,9 @@ function safeFilename(title) {
     .slice(0, 80);
 }
 
-export default function NoteEditor({ shareControl,  noteId, onBack }) {
+export default function NoteEditor({ shareControl, noteId, onBack, sharedProject }) {
+  const shared = Boolean(sharedProject);
+  const readOnly = sharedProject?.sharedRole === "read";
   const imageInputRef = useRef(null);
   const imageEditorRef = useRef(null);
   const currentNoteRef = useRef(noteId);
@@ -110,6 +117,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
   currentNoteRef.current = noteId;
 
   async function insertImages(files) {
+    if (shared || readOnly) return;
     if (imageUploadingRef.current) return;
     const instance = imageEditorRef.current;
     if (!instance || instance.isDestroyed) return;
@@ -184,6 +192,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
   const editor = useEditor({
     extensions,
     content: "<p></p>",
+    editable: !readOnly,
     immediatelyRender: false,
     editorProps: {
       handlePaste(view, event) {
@@ -223,11 +232,19 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
       if (!ready.current) return;
 
       draft.current.content = currentEditor.getHTML();
+
+      if (shared) {
+        draft.current.document = currentEditor.getJSON();
+      }
       markChanged();
     }
   });
 
   imageEditorRef.current = editor;
+
+  useEffect(() => {
+    if (editor) editor.setEditable(!readOnly);
+  }, [editor, readOnly]);
 
   const toolbarState = useEditorState({
     editor,
@@ -277,7 +294,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
     lastLocalEdit.current = Date.now();
     setRevision(value => value + 1);
 
-    if (!liveChannel.current) return;
+    if (shared || !liveChannel.current) return;
 
     if (Date.now() - lastSent.current >= 120) {
       broadcastDraft();
@@ -294,13 +311,21 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
   function applyDocument(row) {
     shareBaseVersion.current = row.share_edit_version;
     shareConflict.current = false;
-    const content = normalizeContent(row.content || "");
+    const normalized = normalizeContent(row.content || "");
+
+    const content = shared
+      ? DOMPurify.sanitize(normalized)
+      : normalized;
 
     ready.current = false;
     draft.current = { title: row.title, content };
 
     setTitle(row.title);
     editor?.commands.setContent(content, { emitUpdate: false });
+
+    if (shared) {
+      draft.current.document = editor?.getJSON();
+    }
 
     dirty.current = false;
     savedVersion.current = editVersion.current;
@@ -318,23 +343,58 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
     setError("");
 
     async function load() {
-      const { data, error: loadError } = await supabase
+      if (shared && (dirty.current || busy.current)) return;
+      
+      const { data, error: loadError } = await (
+        shared
+          ? projectWorkspaceAction(
+              sharedProject.id, "note", "read", noteId
+            )
+            .then(data => ({ data, error: null }))
+            .catch(error => ({ data: null, error }))
+          : supabase
         .from("workspace_notes")
         .select("*")
         .eq("id", noteId)
-        .single();
+        .single()
+      );
 
       if (!active) return;
 
       if (loadError || !data) {
+        if (shared) {
+          ready.current = false;
+          setLoaded(false);
+        }
         setError(loadError?.message || "No se encontró la nota.");
         return;
       }
+
+      if (
+        shared &&
+        ready.current &&
+        String(shareBaseVersion.current) ===
+          String(data.share_edit_version)
+      ) return;
 
       applyDocument(data);
     }
 
     void load();
+
+    if (shared) {
+      const timer = setInterval(() => {
+        if (document.visibilityState === "visible") {
+          void load();
+        }
+      }, 2000);
+
+      return () => {
+        active = false;
+        clearInterval(timer);
+        ready.current = false;
+      };
+    }
 
     const channel = supabase
       .channel(`note-saved-${noteId}`)
@@ -370,7 +430,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
 
   // Canal privado para ver cambios mientras se escribe.
   useEffect(() => {
-    if (!editor) return;
+    if (!editor || shared) return;
 
     let active = true;
     let channel = null;
@@ -437,7 +497,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
 
   // Enviar al enlace compartido los borradores del editor.
   useEffect(() => {
-    if (!noteId || !editor) return;
+    if (!noteId || !editor || shared) return;
 
     let active = true;
     let currentChannel = null;
@@ -544,7 +604,16 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
       const snapshot = { ...draft.current };
       const version = editVersion.current;
 
-      const { data: savedRow, error: saveError } = await supabase
+      
+      const { data: savedRow, error: saveError } = await (
+        shared
+          ? saveProjectNote(
+              sharedProject.id,
+              noteId,
+              shareBaseVersion.current,
+              snapshot
+            )
+          : supabase
         .from("workspace_notes")
         .update({
           title: snapshot.title.trim() || "Sin título",
@@ -554,7 +623,8 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
         .eq("id", noteId)
         .eq("share_edit_version", shareBaseVersion.current)
         .select("share_edit_version")
-        .maybeSingle();
+        .maybeSingle()
+      );
 
       if (!saveError && !savedRow) {
         busy.current = false;
@@ -583,7 +653,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
 
       setError("");
       savedVersion.current = version;
-      scheduleNoteImageCleanup();
+      if (!shared) scheduleNoteImageCleanup();
 
       if (editVersion.current === version) {
         dirty.current = false;
@@ -613,7 +683,15 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
         shareBaseVersion.current == null
       ) return;
 
-      void supabase
+      void (
+        shared
+          ? saveProjectNote(
+              sharedProject.id,
+              noteId,
+              shareBaseVersion.current,
+              snapshot
+            )
+          : supabase
         .from("workspace_notes")
         .update({
           title: snapshot.title.trim(),
@@ -624,7 +702,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
         .eq("share_edit_version", shareBaseVersion.current)
         .select("share_edit_version")
         .maybeSingle()
-        .then(({ data, error }) => {
+      ).then(({ data, error }) => {
           if (error || !data) {
             console.warn(
               "No se guardo el borrador al salir: conflicto."
@@ -634,6 +712,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
     };
   }, [noteId]);
   function changeTitle(event) {
+    if (readOnly) return;
     const next = event.target.value;
     setTitle(next);
     draft.current.title = next;
@@ -641,6 +720,7 @@ export default function NoteEditor({ shareControl,  noteId, onBack }) {
   }
 
   function format(action) {
+    if (readOnly) return;
     if (!editor) return;
     const chain = editor.chain().focus();
 
@@ -743,7 +823,11 @@ ${content}
   const active = toolbarState || {};
 
   return (
-    <div className="note-page note-rich-page">
+    <div className={
+    "note-page note-rich-page" +
+    (shared ? " wps-note-shared" : "") +
+    (readOnly ? " wps-note-reader" : "")
+  }>
       <div className="note-rich-topbar note-actions-bar">
   <div className="note-actions-print">
     <NotePrintButton
@@ -773,6 +857,7 @@ ${content}
 
           <input
             className="note-title"
+            readOnly={readOnly}
             aria-label="Título del documento"
             value={title}
             maxLength={150}
@@ -797,7 +882,7 @@ ${content}
             <button type="button"
               title={uploadingImage ? "Comprimiendo y subiendo" : "Insertar imagen"}
               aria-label="Insertar imagen"
-              disabled={uploadingImage}
+              disabled={shared || readOnly || uploadingImage}
               onMouseDown={event => event.preventDefault()}
               onClick={() => imageInputRef.current?.click()}>
               <ImagePlus size={18} aria-hidden="true" />
