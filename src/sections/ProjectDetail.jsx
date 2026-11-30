@@ -53,7 +53,7 @@ function ProjectDetail({ project }) {
             {project.gallery.map((item, index) => {
               const image = typeof item === "string" ? { src: item, orientation: index === 0 ? "wide" : "landscape" } : item;
               return (
-                <figure key={image.src} className={`project-gallery-item is-${image.orientation || "landscape"}`}>
+                <figure key={image.src + ":" + index} className={`project-gallery-item is-${image.orientation || "landscape"}`}>
                   <img src={image.src} alt={`${project.title} captura ${index + 1}`} loading="lazy" />
                 </figure>
               );

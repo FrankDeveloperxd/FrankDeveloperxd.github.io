@@ -3,13 +3,8 @@ import React, { useEffect, useState } from "react";
 
 import {
   Folder,
-  Share2,
-  Columns3,
-  NotebookPen,
-  ArrowLeft
+  Share2
 } from "lucide-react";
-
-import DOMPurify from "dompurify";
 
 import ProjectServices from "../services/ProjectServices.jsx";
 import WorkspaceBreadcrumbs from "../../../layout/WorkspaceBreadcrumbs.jsx";
@@ -24,14 +19,8 @@ const OriginalNoteEditor = React.lazy(
   () => import("../../notes/NoteEditor.jsx")
 );
 
-import { normalizeSharedNoteContent }
-  from "../../notes/NoteEditor.jsx";
-
-import { supabase } from "../../../shared/services/client";
-
 import {
-  listReceivedProjects,
-  getReceivedProject
+  listReceivedProjects
 } from "./projectSharingService.js";
 
 import "./ProjectSharing.css";
@@ -151,8 +140,6 @@ export function ReceivedProjectList({ items, onOpen }) {
     </section>
   );
 }
-
-
 
 // La navegacion compartida utiliza las mismas vistas privadas.
 
@@ -304,8 +291,6 @@ export function ReceivedProjectView({
     </>
   );
 }
-
-
 
 function renderSharedSidebarSection(content) {
   return (

@@ -113,31 +113,6 @@ export const projects = [
     ],
   },
   {
-    slug: "proyecto-mapa",
-    title: "Proyecto Mapa (beta)",
-    featured: false,
-    category: "Geolocalización · Full Stack",
-    description: "Exploración de mapas, puntos de interés y visualización espacial para productos que necesitan ubicación como parte del flujo.",
-    image: "/media/projects/proyecto-mapa/cover.svg",
-    tags: ["Maps", "React", "API", "Geodata"],
-    status: "Beta",
-    year: "2026",
-    role: "Visualización, frontend y lógica geográfica",
-    points: ["Mapas interactivos", "Ubicación y filtros", "Base para productos geolocalizados"],
-    problem: "Probar experiencias donde la ubicación es parte importante de la búsqueda, selección o seguimiento de información.",
-    contribution: [
-      "Diseñé una interfaz orientada a mapas y filtros.",
-      "Preparé la estructura para manejar puntos, marcadores y datos geográficos.",
-      "Organicé la visualización para crecer con nuevas capas de información.",
-    ],
-    architecture: ["Mapa", "Frontend", "API", "Datos geográficos"],
-    gallery: [
-      { src: "/media/projects/proyecto-mapa/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/proyecto-mapa/screen-02.svg", orientation: "landscape" },
-      { src: "/media/projects/proyecto-mapa/screen-03.svg", orientation: "portrait" },
-    ],
-  },
-  {
     slug: "jarvis-reminder",
     title: "Jarvis Reminder",
     featured: false,
@@ -158,7 +133,7 @@ export const projects = [
     architecture: ["Mobile UI", "Lógica local", "Notificaciones", "Persistencia"],
     gallery: [
       { src: "/media/projects/jarvis-reminder/screen-01.svg", orientation: "portrait" },
-      { src: "/media/projects/jarvis-reminder/screen-02.svg", orientation: "portrait" },
+      { src: "/media/projects/jarvis-reminder/screen-01.svg", orientation: "portrait" },
       { src: "/media/projects/jarvis-reminder/screen-03.svg", orientation: "landscape" },
     ],
   },
@@ -183,7 +158,7 @@ export const projects = [
     architecture: ["Web", "Forms", "Módulos", "Datos"],
     gallery: [
       { src: "/media/projects/meeting-beta/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/meeting-beta/screen-02.svg", orientation: "landscape" },
+      { src: "/media/projects/meeting-beta/screen-01.svg", orientation: "landscape" },
       { src: "/media/projects/meeting-beta/screen-03.svg", orientation: "portrait" },
     ],
   },
@@ -208,7 +183,7 @@ export const projects = [
     architecture: ["Input image", "Processing", "Output", "UI"],
     gallery: [
       { src: "/media/projects/remove-background/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/remove-background/screen-02.svg", orientation: "landscape" },
+      { src: "/media/projects/remove-background/screen-01.svg", orientation: "landscape" },
       { src: "/media/projects/remove-background/screen-03.svg", orientation: "landscape" },
     ],
   },
@@ -233,7 +208,7 @@ export const projects = [
     architecture: ["Camera", "OpenCV", "Inference", "UI / Output"],
     gallery: [
       { src: "/media/projects/deteccion-emociones/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/deteccion-emociones/screen-02.svg", orientation: "landscape" },
+      { src: "/media/projects/deteccion-emociones/screen-01.svg", orientation: "landscape" },
       { src: "/media/projects/deteccion-emociones/screen-03.svg", orientation: "portrait" },
     ],
   },
@@ -258,7 +233,7 @@ export const projects = [
     architecture: ["Tracking", "Aggregation", "Heatmap", "Output"],
     gallery: [
       { src: "/media/projects/mapa-de-calor/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/mapa-de-calor/screen-02.svg", orientation: "landscape" },
+      { src: "/media/projects/mapa-de-calor/screen-01.svg", orientation: "landscape" },
       { src: "/media/projects/mapa-de-calor/screen-03.svg", orientation: "landscape" },
     ],
   },
@@ -283,7 +258,7 @@ export const projects = [
     architecture: ["Frontend", "Socket server", "Eventos", "Mensajes"],
     gallery: [
       { src: "/media/projects/chat-en-vivo/screen-01.svg", orientation: "wide" },
-      { src: "/media/projects/chat-en-vivo/screen-02.svg", orientation: "portrait" },
+      { src: "/media/projects/chat-en-vivo/screen-01.svg", orientation: "portrait" },
       { src: "/media/projects/chat-en-vivo/screen-03.svg", orientation: "landscape" },
     ],
   },

@@ -38,9 +38,4 @@
 ./src/sections/Hero.jsx
 ./src/sections/ProjectDetail.jsx
 ./src/sections/Stack.jsx
-./src/styles/global.css
-./src/styles/hero.css
-./src/styles/navbar.css
-./src/styles/responsive.css
-./src/styles/sections.css
 ./vite.config.js

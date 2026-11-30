@@ -993,13 +993,6 @@
     font-weight: 750 !important;
 }
 
-.private-root .private-sidebar
-.private-sidebar-projects > .private-project-link.active-project svg,
-.private-root .private-sidebar
-.private-sidebar-projects > .private-project-link.active-project span {
-    color: #ffffff !important;
-}
-
 /* Carpetas normales: hover gris, nunca azul */
 .private-root .private-sidebar
 .private-sidebar-projects > .private-project-link:not(.active-project):hover {
