@@ -1,0 +1,252 @@
+.pizarras-modulo {
+  --pizarra-acento: #4d7c0f;
+  --pizarra-icono-fondo: #ecfccb;
+  --pizarra-borde: #e2e8f0;
+  --pizarra-texto-secundario: #64748b;
+  --pizarra-fondo: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-workspace-theme="tinta"] .pizarras-modulo {
+  --pizarra-acento: #bef264;
+  --pizarra-icono-fondo: #283817;
+  --pizarra-borde: #34363d;
+  --pizarra-texto-secundario: #a1a1aa;
+  --pizarra-fondo: #1c1d21;
+}
+
+.pizarras-cabecera,
+.pizarras-identidad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pizarras-icono {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--pizarra-acento);
+  background: var(--pizarra-icono-fondo);
+}
+
+.pizarras-titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+.pizarras-titulo small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--pizarra-texto-secundario);
+}
+
+.pizarras-titulo h2 {
+  margin: 3px 0 0;
+  font-size: 21px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pizarras-lienzo {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: max(320px, calc(100dvh - 245px));
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--pizarra-borde);
+  border-radius: 13px;
+  background: var(--pizarra-fondo);
+}
+
+.pizarras-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #dc262655;
+  border-radius: 8px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+html[data-workspace-theme="tinta"] .pizarras-error {
+  color: #fca5a5;
+}
+
+@media (max-width: 800px) {
+  .pizarras-titulo h2 {
+    font-size: 17px;
+  }
+
+  .pizarras-icono {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pizarras-lienzo {
+    height: max(300px, calc(100dvh - 200px));
+  }
+}
+
+
+/* Esqueleto del editor de pizarras */
+
+.pizarras-esqueleto-titulo {
+  display: grid;
+  gap: 8px;
+}
+
+.pizarras-esqueleto-titulo span {
+  width: 95px;
+  height: 9px;
+  border-radius: 4px;
+}
+
+.pizarras-esqueleto-titulo strong {
+  width: 160px;
+  height: 19px;
+  border-radius: 5px;
+}
+
+.pizarras-esqueleto-barra {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+  max-width: 68%;
+  padding: 9px;
+  overflow: hidden;
+  border: 1px solid var(--pizarra-borde);
+  border-radius: 10px;
+}
+
+.pizarras-esqueleto-barra span {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.pizarras-esqueleto-menu,
+.pizarras-esqueleto-biblioteca,
+.pizarras-esqueleto-zoom {
+  position: absolute;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.pizarras-esqueleto-menu {
+  top: 16px;
+  left: 16px;
+  width: 34px;
+}
+
+.pizarras-esqueleto-biblioteca {
+  top: 16px;
+  right: 16px;
+  width: 34px;
+}
+
+.pizarras-esqueleto-zoom {
+  bottom: 12px;
+  left: 16px;
+  width: 120px;
+}
+
+html[data-workspace-theme="tinta"]
+.pizarras-esqueleto .ps-shimmer {
+  background: linear-gradient(
+    90deg,
+    #292b30 25%,
+    #363940 45%,
+    #292b30 65%
+  );
+  background-size: 210% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pizarras-esqueleto .ps-shimmer {
+    animation: none;
+  }
+}
+
+
+/* Preferencia independiente de apariencia */
+
+.pizarras-modulo[data-tema-pizarra]
+.pizarras-cabecera {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pizarras-modulo[data-tema-pizarra]
+.pizarras-identidad {
+  flex: 1 1 180px;
+}
+
+.pizarras-selector-tema {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--pizarra-texto-secundario);
+}
+
+.pizarras-selector-tema select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--pizarra-borde);
+  border-radius: 8px;
+  background: var(--pizarra-fondo);
+  color: #334155;
+  font: inherit;
+  cursor: pointer;
+}
+
+html[data-workspace-theme="tinta"]
+.pizarras-selector-tema select {
+  color: #e4e4e7;
+  color-scheme: dark;
+}
+
+.pizarras-modulo[data-tema-pizarra="light"]
+.pizarras-lienzo {
+  background: #ffffff;
+}
+
+.pizarras-modulo[data-tema-pizarra="dark"]
+.pizarras-lienzo {
+  background: #121212;
+}
+
+@media (max-width: 600px) {
+
+  .pizarras-selector-tema {
+    flex: 1 1 auto;
+    justify-content: space-between;
+  }
+
+  .pizarras-selector-tema select {
+    flex: 0 1 160px;
+  }
+}

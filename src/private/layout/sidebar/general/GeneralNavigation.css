@@ -32,6 +32,13 @@
   --module-icon-bright: #f49ab5;
 }
 
+#workspace-sidebar .private-sidebar-nav
+[data-module="pizarras"] {
+  --module-icon: #4d7c0f;
+  --module-icon-bright: #bef264;
+  --module-active-bg: #ecfccb;
+}
+
 /* Iconos normales y hover */
 
 html body .private-root #workspace-sidebar

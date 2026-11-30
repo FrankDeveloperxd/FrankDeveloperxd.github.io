@@ -775,8 +775,11 @@
 }
 
 .ps-card-kanban .ps-card-head .ps-card-icon {
-  order: -1;
   align-self: center;
+}
+
+:where(.wvm-service-list) .ps-card-kanban .ps-card-head .ps-card-icon {
+  order: -1;
 }
 
 .ps-card-kanban .ps-card-copy {
@@ -789,4 +792,17 @@
   bottom: 12px;
   right: 14px;
   margin: 0;
+}
+
+/* Identidad de Pizarras */
+
+.ps-card-pizarra .ps-card-icon {
+  color: #4d7c0f;
+  background: #ecfccb;
+}
+
+html[data-workspace-theme="tinta"]
+.ps-card-pizarra .ps-card-icon {
+  color: #bef264;
+  background: #283817;
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { CalendarDays, Target } from "lucide-react";
+import { CalendarDays, Target, PenTool } from "lucide-react";
 import Icon from "../../../shared/components/WorkspaceIcon.jsx";
 
 import "./GeneralNavigation.css";
@@ -11,6 +11,7 @@ export default function GeneralNavigation({
   openCalendar,
   openHabits,
   openVault,
+  abrirPizarras,
   setSideOpen
 }) {
   return (
@@ -33,7 +34,7 @@ export default function GeneralNavigation({
 
             <button
               type="button"
-              className={`private-sidebar-link ${["projects", "project", "board"].includes(view) ? "active" : ""}`}
+              className={`private-sidebar-link ${["projects", "project", "board", "pizarra"].includes(view) ? "active" : ""}`}
               onClick={() => {
                 openProjects();
                 setSideOpen(false);
@@ -65,6 +66,18 @@ export default function GeneralNavigation({
             >
               <Icon name="lock" size={19}/>
               <span>Bóveda</span>
+            </button>
+
+            <button
+              type="button"
+              className={"private-sidebar-link" +
+                (view === "pizarras" ? " active" : "")}
+              onClick={abrirPizarras}
+              title="Pizarras"
+              data-module="pizarras"
+            >
+              <PenTool size={19}/>
+              <span>Pizarras</span>
             </button>
           </nav>
     </>

@@ -387,7 +387,6 @@ html[data-workspace-theme] body .private-root .private-main
   border: 0 !important;
   border-radius: 7px;
   padding: 0;
-  background: var(--psl-control) !important;
   box-shadow: none;
 }
 
@@ -399,11 +398,6 @@ html[data-workspace-theme] body .private-root .private-main
 html[data-workspace-theme] body .private-root .private-main
 .wvm-service-list .ps-card .ps-delete-button {
   color: var(--psl-delete) !important;
-}
-
-html[data-workspace-theme] body .private-root .private-main
-.wvm-service-list .ps-card .ps-card-actions button:hover {
-  background: var(--psl-control-hover) !important;
 }
 
 .private-root .wvm-service-list button:focus-visible {

@@ -75,6 +75,10 @@ function BovedaSesion({ user, active }) {
   );
 }
 
+const Pizarras = lazyWorkspaceModule(
+  () => import("./modules/pizarras/Pizarras.jsx")
+);
+
 const WorkspaceHabits = lazyWorkspaceModule(() => import("./modules/habits/WorkspaceHabits.jsx"));
 const KanbanBoard = lazyWorkspaceModule(() => import("./modules/projects/kanban/KanbanBoard.jsx"));
 const NoteEditor = lazyWorkspaceModule(() => import("./modules/notes/NoteEditor.jsx"));
@@ -119,9 +123,10 @@ export default function PrivateApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   /* WORKSPACE ROUTE PERSISTENCE V1 */
+  const [pizarraActiva, setPizarraActiva] = useState(null);
   const [view, setView] = useState(() => {
     const route = new URLSearchParams(window.location.search).get("vista");
-    return ["calendar", "projects", "habits", "vault"].includes(route) ? route : "home";
+    return ["calendar", "projects", "habits", "vault", "pizarras"].includes(route) ? route : "home";
   });
   const [projects, setProjects] = useState([]);
   const [boards, setBoards] = useState([]);
@@ -347,12 +352,13 @@ export default function PrivateApp() {
 
     setNoteId(null);
   }
-  function rememberWorkspaceRoute(nextView, projectId = null, boardId = null) {
+  function rememberWorkspaceRoute(nextView, projectId = null, boardId = null, pizarraId = null) {
     const url = new URL(window.location.href);
-    for (const name of ["vista", "proyecto", "tablero"]) url.searchParams.delete(name);
+    for (const name of ["vista", "proyecto", "tablero", "pizarra"]) url.searchParams.delete(name);
     if (nextView !== "home") url.searchParams.set("vista", nextView);
     if (projectId) url.searchParams.set("proyecto", projectId);
     if (boardId) url.searchParams.set("tablero", boardId);
+    if (pizarraId) url.searchParams.set("pizarra", pizarraId);
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }
 
@@ -363,7 +369,7 @@ export default function PrivateApp() {
     const nextView = params.get("vista");
     const projectId = params.get("proyecto");
     const boardId = params.get("tablero");
-    if (["calendar", "projects", "habits", "vault"].includes(nextView)) {
+    if (["calendar", "projects", "habits", "vault", "pizarras"].includes(nextView)) {
       setView(nextView);
       return;
     }
@@ -376,7 +382,7 @@ export default function PrivateApp() {
       return;
     }
 
-    if (nextView !== "project" && nextView !== "board") return;
+    if (!["project", "board", "pizarra"].includes(nextView)) return;
     if (!projectId) return;
     let active = true;
     (async () => {
@@ -392,6 +398,33 @@ export default function PrivateApp() {
       setProject(item);
       // ProjectServices carga los servicios del proyecto.
       if (!active) return;
+      if (nextView === "pizarra") {
+
+        const pizarraId = params.get("pizarra");
+
+        const { data: dibujo, error: errorDibujo } =
+          await supabase
+            .from("workspace_pizarras")
+            .select("id,titulo,project_id,owner_id")
+            .eq("id", pizarraId || "00000000-0000-0000-0000-000000000000")
+            .eq("project_id", item.id)
+            .eq("owner_id", user.id)
+            .maybeSingle();
+
+        if (!active) return;
+
+        if (errorDibujo || !dibujo) {
+          setView("project");
+          rememberWorkspaceRoute("project", item.id);
+          return;
+        }
+
+        setPizarraActiva(dibujo);
+        setBoard(null);
+        setView("pizarra");
+        return;
+      }
+
       if (nextView === "project") {
         setView("project");
         return;
@@ -445,6 +478,45 @@ export default function PrivateApp() {
     setView("habits");
     setProject(null);
     setBoard(null);
+    setError("");
+    setSideOpen(false);
+  }
+
+  function abrirPizarraProyecto(item) {
+
+    if (
+      !item?.id ||
+      item.owner_id !== user?.id ||
+      item.project_id !== project?.id
+    ) {
+      setError("La pizarra no pertenece al proyecto activo.");
+      return;
+    }
+
+    leaveWorkspaceNote();
+
+    setPizarraActiva(item);
+    setBoard(null);
+    setError("");
+    setSideOpen(false);
+
+    rememberWorkspaceRoute(
+      "pizarra",
+      project.id,
+      null,
+      item.id
+    );
+
+    setView("pizarra");
+  }
+
+  function abrirPizarras() {
+    leaveWorkspaceNote();
+    rememberWorkspaceRoute("pizarras");
+    setView("pizarras");
+    setProject(null);
+    setBoard(null);
+    setReceivedProjectId(null);
     setError("");
     setSideOpen(false);
   }
@@ -842,6 +914,7 @@ export default function PrivateApp() {
           openCalendar={openCalendar}
           openHabits={openHabits}
           openVault={openVault}
+          abrirPizarras={abrirPizarras}
           projects={projects}
           projectCovers={projectCovers}
           project={project}
@@ -862,6 +935,7 @@ export default function PrivateApp() {
           openHome={openHome}
           openProjects={openProjects}
           openProject={openProject}
+          pizarra={view === "pizarra" ? pizarraActiva : null}
         />
   )}
 
@@ -908,6 +982,19 @@ export default function PrivateApp() {
           user={user}
           active={!noteId && view === "vault"}
         />
+
+        {!noteId && view === "pizarras" && (
+          <Pizarras key={user.id + ":general"} user={user}/>
+        )}
+
+        {!noteId && view === "pizarra" && project && pizarraActiva && (
+          <Pizarras
+            key={user.id + ":" + pizarraActiva.id}
+            user={user}
+            proyectoId={project.id}
+            pizarraId={pizarraActiva.id}
+          />
+        )}
 
         {!noteId && view === "habits" && (
           <WorkspaceHabits key={user.id} user={user}/>
@@ -965,6 +1052,7 @@ export default function PrivateApp() {
             user={user}
             onOpenBoard={openBoard}
             onOpenNote={openWorkspaceNote}
+            onOpenPizarra={abrirPizarraProyecto}
           />
         )}
 

@@ -6,7 +6,7 @@ import Icon from "../../shared/components/WorkspaceIcon.jsx";
 
 export default function WorkspaceSidebar({
   receivedProjects, receivedProjectId, openReceivedProject,
- sideOpen, setSideOpen, setSideCollapsed, view, openHome, openProjects, openCalendar, openHabits, openVault, projects, projectCovers, project, openProject, signOut }) {
+ sideOpen, setSideOpen, setSideCollapsed, view, openHome, openProjects, openCalendar, openHabits, openVault, abrirPizarras, projects, projectCovers, project, openProject, signOut }) {
   return (
         <SidebarProjectsProvider value={{
 projects: projects,
@@ -54,6 +54,7 @@ setSideOpen: setSideOpen
             openCalendar={openCalendar}
             openHabits={openHabits}
             openVault={openVault}
+            abrirPizarras={abrirPizarras}
             setSideOpen={setSideOpen}
           />
 

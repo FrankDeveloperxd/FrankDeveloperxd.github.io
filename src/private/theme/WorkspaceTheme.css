@@ -240,6 +240,7 @@ html[data-workspace-theme] body .private-root .wd-card-habits .wd-icon { backgro
 html[data-workspace-theme] body .private-root .hv-title-icon { background:#2867e9; color:#fff; }
 html[data-workspace-theme] body .private-root .hv-icon { color:#fff !important; background:var(--habit-color,#2867e9) !important; }
 html[data-workspace-theme] body .private-root :is(.ps-card-kanban .ps-card-icon,.ps-option-kanban) { background:#0b8070 !important; color:#fff !important; }
+html[data-workspace-theme] body .private-root .ps-option-pizarra { background:#4d7c0f !important; color:#ffffff !important; }
 html[data-workspace-theme] body .private-root :is(.ps-card-note .ps-card-icon,.ps-option-note) { background:#8758d3 !important; color:#fff !important; }
 html[data-workspace-theme] body .private-root .private-card:not(.pux-with-cover) .private-card-icon { background:var(--folder-accent,#8758d3) !important; color:#fff !important; }
 html[data-workspace-theme] body .private-root :is(.wd-icon,.hv-icon,.hv-title-icon,.ps-card-icon,.ps-option-icon,.private-card-icon) svg { color:inherit; stroke:currentColor; }

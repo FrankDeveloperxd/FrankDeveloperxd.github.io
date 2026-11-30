@@ -1,0 +1,273 @@
+.editor-pizarra {
+    position: relative;
+    display: flex;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    max-width: 100%;
+}
+
+.editor-pizarra > .excalidraw {
+    width: 100%;
+    height: 100%;
+}
+
+@media (max-width: 800px) {
+    .editor-pizarra {
+        min-height: 0;
+        border-radius: 8px;
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+/* Barra inferior del lienzo */
+
+.editor-pizarra .excalidraw footer.layer-ui__wrapper__footer {
+  bottom: 0;
+  margin: 0;
+  padding: 0 1rem;
+  height: auto;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Cierre del dialogo Mermaid */
+
+.excalidraw-modal-container
+.ttd-dialog .pizarra-cerrar-mermaid {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary-color);
+  cursor: pointer;
+}
+
+.excalidraw-modal-container
+.ttd-dialog .pizarra-cerrar-mermaid:hover {
+  background: var(--button-hover-bg);
+}
+
+.excalidraw-modal-container
+.ttd-dialog .pizarra-cerrar-mermaid:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+
+/* Herramienta de notas adhesivas */
+
+.editor-pizarra .pizarra-notas-herramienta {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.editor-pizarra .pizarra-notas-boton {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--icon-fill-color, currentColor);
+  cursor: pointer;
+}
+
+.editor-pizarra .pizarra-notas-boton:hover {
+  background: var(--button-hover-bg);
+}
+
+.editor-pizarra .pizarra-notas-boton.activa {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.editor-pizarra .pizarra-notas-paleta {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--default-border-color);
+  border-radius: 10px;
+  background: var(--island-bg-color, #ffffff);
+  color: var(--text-primary-color);
+  box-shadow: 0 4px 14px #00000012;
+  white-space: nowrap;
+}
+
+.editor-pizarra .pizarra-notas-paleta span {
+  font-size: 12px;
+}
+
+.editor-pizarra .pizarra-notas-colores {
+  display: flex;
+  gap: 6px;
+}
+
+.editor-pizarra .pizarra-notas-colores button {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #94a3b855;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.editor-pizarra .pizarra-notas-colores button:hover,
+.editor-pizarra .pizarra-notas-colores button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+/* Pantalla completa de Pizarras */
+
+.editor-pizarra .pizarra-boton-pantalla {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-surface-mid, #ececf4);
+  color: var(--icon-fill-color, #343a40);
+  cursor: pointer;
+}
+
+.editor-pizarra .pizarra-boton-pantalla:hover {
+  background: var(--color-surface-high, #dedee9);
+}
+
+.editor-pizarra .pizarra-boton-pantalla:focus-visible {
+  outline: 2px solid var(--color-primary, #6965db);
+  outline-offset: 2px;
+}
+
+.editor-pizarra.editor-pizarra-completa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  z-index: 10000;
+  background: #ffffff;
+}
+
+.editor-pizarra.editor-pizarra-completa:has(.excalidraw.theme--dark) {
+  background: #121212;
+}
+
+html:has(.editor-pizarra-completa),
+body:has(.editor-pizarra-completa) {
+  overflow: hidden;
+}
+
+/* Mantener accesibles los dialogos del editor */
+
+body:has(.editor-pizarra-completa)
+.excalidraw-modal-container {
+  z-index: 10001;
+}
+
+/* PIZARRAS ADAPTACION VISUAL */
+
+/* Evitar que el footer del portafolio afecte al editor. */
+
+.editor-pizarra .excalidraw footer.App-toolbar {
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--icon-fill-color);
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  min-height: 0;
+  height: auto;
+  box-shadow: none;
+}
+
+.editor-pizarra .excalidraw .App-bottom-bar > .Island {
+  background: var(--island-bg-color);
+  color: var(--icon-fill-color);
+}
+
+/* Mantener contraste en el tema oscuro. */
+
+.editor-pizarra .excalidraw.theme--dark
+.pizarra-boton-pantalla {
+  background: var(--color-surface-mid, #26262d);
+  color: var(--icon-fill-color, #e5e7eb);
+}
+
+.editor-pizarra .excalidraw.theme--dark
+.pizarra-boton-pantalla:hover {
+  background: var(--color-surface-high, #36363f);
+}
+
+/* Adaptacion al espacio real del editor. */
+
+.editor-pizarra .excalidraw .App-toolbar-container {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.editor-pizarra .excalidraw .App-toolbar--mobile {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.editor-pizarra .excalidraw .App-toolbar--mobile > div {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+
+  .editor-pizarra .excalidraw
+  .mobile-misc-tools-container {
+    position: static;
+    flex-direction: row;
+    border-radius: 8px;
+    border: 1px solid var(--sidebar-border-color);
+  }
+
+  .editor-pizarra .excalidraw .App-toolbar-container {
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .editor-pizarra .excalidraw .App-toolbar-content {
+    gap: 4px;
+    padding: 6px;
+  }
+}

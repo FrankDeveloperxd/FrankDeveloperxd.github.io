@@ -71,7 +71,7 @@
 
 html body .private-root .wd-dashboard .wd-modules {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
 
   align-items: stretch;
   gap: 16px;

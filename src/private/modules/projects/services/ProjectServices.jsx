@@ -9,7 +9,14 @@ import {
 } from "lucide-react";
 
 // PROJECT SERVICES LUCIDE ICONS V1
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, PenTool } from "lucide-react";
+
+import {
+  listarPizarras,
+  crearPizarra,
+  renombrarPizarra,
+  eliminarPizarra
+} from "../../pizarras/servicios/servicioPizarras.js";
 import { getCachedProjectServices, saveCachedProjectServices } from "./projectServicesCache.js";
 import React, { useEffect, useState } from "react";
 import { supabase } from "../../../shared/services/client";
@@ -231,10 +238,16 @@ const OPTIONS = [
     title: "Bloc de notas",
     description: "Documentos de texto libre",
     icon: ""
+  },
+  {
+    type: "pizarra",
+    title: "Pizarra",
+    description: "Diagramas y dibujo digital",
+    icon: ""
   }
 ];
 
-export default function ProjectServices({ project, user, onOpenBoard, onOpenNote }) {
+export default function ProjectServices({ project, user, onOpenBoard, onOpenNote, onOpenPizarra }) {
   const shared = Boolean(project.sharedRole);
 
   const canManage = !shared || (
@@ -262,6 +275,8 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   const [loading, setLoading] = useState(
     () => (shared ? null : getCachedProjectServices(user.id, project.id)) === null
   );
+  const [pizarras, setPizarras] = useState([]);
+
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState(null);
   const [type, setType] = useState("kanban");
@@ -292,7 +307,7 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
       return;
     }
 
-    const [boardsResult, notesResult] = await Promise.all([
+    const [boardsResult, notesResult, pizarrasResult] = await Promise.all([
       supabase.from("workspace_boards")
         .select("*").eq("project_id", projectId)
         .eq("owner_id", user.id)
@@ -301,8 +316,18 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
         .select("id,title,created_at,updated_at,project_id,owner_id")
         .eq("project_id", projectId)
         .eq("owner_id", user.id)
-        .order("created_at", { ascending: false })
+        .order("created_at", { ascending: false }),
+
+      listarPizarras(user.id, projectId)
+        .then(data => ({ data, error: null }))
+        .catch(error => ({ data: null, error }))
     ]);
+
+    if (pizarrasResult.error) {
+      notifyWorkspace("error", pizarrasResult.error.message);
+    } else {
+      setPizarras(pizarrasResult.data || []);
+    }
 
     if (boardsResult.error || notesResult.error) {
       notifyWorkspace(
@@ -337,6 +362,7 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
     const cached = (shared ? null : getCachedProjectServices(user.id, project.id));
 
     setEditingNote(null);
+    setPizarras([]);
 
     if (cached !== null) {
       // Mostrar las tarjetas conocidas inmediatamente.
@@ -456,6 +482,57 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
     setBusy(true);
     const editing = modal?.action === "rename";
     const kind = editing ? modal.item.kind : type;
+
+    if (kind === "pizarra") {
+
+      try {
+
+        if (editing) {
+
+          await renombrarPizarra(
+            user.id,
+            modal.item.id,
+            name,
+            modal.item.version
+          );
+
+        } else {
+
+          if (pizarras.length >= 10) {
+            throw new Error(
+              "El proyecto admite hasta 10 pizarras."
+            );
+          }
+
+          await crearPizarra(
+            user.id,
+            name,
+            project.id
+          );
+        }
+
+        setModal(null);
+        await refresh();
+
+        notifyWorkspace(
+          "success",
+          editing
+            ? "Nombre actualizado."
+            : "Pizarra creada."
+        );
+
+      } catch (error) {
+
+        notifyWorkspace("error", error.message);
+
+      } finally {
+
+        setBusy(false);
+      }
+
+      return;
+    }
+
     const table = kind === "kanban"
       ? "workspace_boards"
       : "workspace_notes";
@@ -549,6 +626,34 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
 
     setBusy(true);
     const item = modal.item;
+
+    if (item.kind === "pizarra") {
+
+      try {
+
+        await eliminarPizarra(
+          user.id,
+          item.id,
+          item.version
+        );
+
+        setModal(null);
+        await refresh();
+
+        notifyWorkspace("success", "Pizarra eliminada.");
+
+      } catch (error) {
+
+        notifyWorkspace("error", error.message);
+
+      } finally {
+
+        setBusy(false);
+      }
+
+      return;
+    }
+
     const table = item.kind === "kanban"
       ? "workspace_boards"
       : "workspace_notes";
@@ -599,7 +704,13 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
 
   const services = [
     ...boards.map(item => ({ ...item, kind: "kanban" })),
-    ...notes.map(item => ({ ...item, kind: "note" }))
+    ...notes.map(item => ({ ...item, kind: "note" })),
+
+    ...(!shared ? pizarras.map(item => ({
+      ...item,
+      title: item.titulo,
+      kind: "pizarra"
+    })) : [])
   ].sort((a, b) => {
     const first = new Date(a.created_at).getTime();
     const second = new Date(b.created_at).getTime();
@@ -640,7 +751,10 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
         <div className="ps-empty">
           <div className="ps-empty-symbol">＋</div>
           <h2>Tu proyecto está listo</h2>
-          <p>Agrega un Kanban o un Bloc de notas para comenzar.</p>
+          <p>{shared
+            ? "Agrega un Kanban o un Bloc de notas para comenzar."
+            : "Agrega un Kanban, Bloc de notas o Pizarra para comenzar."
+          }</p>
           <button type="button" className="ps-add" onClick={createModal}>
             Añadir primer servicio
           </button>
@@ -673,7 +787,9 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
                 onClick={() =>
                   item.kind === "kanban"
                     ? onOpenBoard(item)
-                    : onOpenNote(item)
+                    : item.kind === "pizarra"
+                      ? onOpenPizarra?.(item)
+                      : onOpenNote(item)
                 }
                 aria-label={`Abrir ${item.title}`}
               >
@@ -681,7 +797,11 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
   <div className="ps-card-copy">
     <strong>{item.title}</strong>
     <small>
-      {item.kind === "kanban" ? "Kanban" : "Bloc de notas"}
+      {item.kind === "kanban"
+        ? "Kanban"
+        : item.kind === "pizarra"
+          ? "Pizarra"
+          : "Bloc de notas"}
     </small>
   </div>
 
@@ -692,6 +812,8 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
         strokeWidth={2}
         aria-hidden="true"
       />
+    ) : item.kind === "pizarra" ? (
+      <PenTool size={23} strokeWidth={2} aria-hidden="true"/>
     ) : (
       <NotebookPen
         size={23}
@@ -757,7 +879,10 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
           >
             <span className="ps-new-icon"><Plus size={25} strokeWidth={2.2} /></span>
             <strong>Nuevo servicio</strong>
-            <small>Kanban o Bloc de notas</small>
+            <small>{shared
+              ? "Kanban o Bloc de notas"
+              : "Kanban, Bloc de notas o Pizarra"
+            }</small>
           </button>
           )}
         </div>
@@ -868,7 +993,9 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
 
                 {modal.action === "create" && (
                   <div className="ps-options">
-                    {OPTIONS.map(option => (
+                    {OPTIONS.filter(option =>
+                      !shared || option.type !== "pizarra"
+                    ).map(option => (
                       <button
                         key={option.type}
                         type="button"
@@ -878,6 +1005,8 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
                         <span className={`ps-option-icon ps-option-${option.type}`}>
                           {option.type === "kanban" ? (
                             <Columns3 size={23} strokeWidth={2} />
+                          ) : option.type === "pizarra" ? (
+                            <PenTool size={23} strokeWidth={2}/>
                           ) : (
                             <NotebookPen size={23} strokeWidth={2} />
                           )}
@@ -897,7 +1026,9 @@ export default function ProjectServices({ project, user, onOpenBoard, onOpenNote
                   placeholder={
                     type === "kanban"
                       ? "Ej. Planificación del proyecto"
-                      : "Ej. Ideas y apuntes"
+                      : type === "pizarra"
+                        ? "Ej. Arquitectura del sistema"
+                        : "Ej. Ideas y apuntes"
                   }
                   value={title}
                   onChange={e => setTitle(e.target.value)}

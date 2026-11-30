@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function WorkspaceBreadcrumbs({ view, project, board, noteId, openHome, openProjects, openProject }) {
+export default function WorkspaceBreadcrumbs({ view, project, board, noteId, openHome, openProjects, openProject, pizarra }) {
   return (
         <div className="workspace-breadcrumb-slot">
           <nav
@@ -15,7 +15,15 @@ export default function WorkspaceBreadcrumbs({ view, project, board, noteId, ope
             Inicio
           </button>
 
-          {view === "vault" ? (
+          {view === "pizarras" ? (
+            <>
+              <span className="workspace-pathbar-separator"
+                aria-hidden="true">{"\u203a"}</span>
+              <span className="workspace-pathbar-current">
+                Pizarras
+              </span>
+            </>
+          ) : view === "vault" ? (
             <><span className="workspace-pathbar-separator" aria-hidden="true">›</span><span className="workspace-pathbar-current">Bóveda</span></>
           ) : view === "habits" ? (
             <><span className="workspace-pathbar-separator" aria-hidden="true">›</span><span className="workspace-pathbar-current">Hábitos</span></>
@@ -25,6 +33,16 @@ export default function WorkspaceBreadcrumbs({ view, project, board, noteId, ope
             <>
               <span className="workspace-pathbar-separator" aria-hidden="true">›</span>
               <button type="button" className="workspace-pathbar-projects" onClick={openProjects}>Proyectos</button>
+            </>
+          )}
+
+          {view === "pizarras" && (
+            <>
+              <span className="workspace-pathbar-separator"
+                aria-hidden="true">›</span>
+              <span className="workspace-pathbar-current">
+                Pizarra general
+              </span>
             </>
           )}
 
@@ -39,6 +57,17 @@ export default function WorkspaceBreadcrumbs({ view, project, board, noteId, ope
               >
                 {project.title}
               </button>
+            </>
+          )}
+
+          {view === "pizarra" && pizarra && (
+            <>
+              <span className="workspace-pathbar-separator"
+                aria-hidden="true">›</span>
+              <span className="workspace-pathbar-current"
+                title={pizarra.titulo}>
+                {pizarra.titulo}
+              </span>
             </>
           )}
 

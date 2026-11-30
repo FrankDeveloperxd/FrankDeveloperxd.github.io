@@ -2,7 +2,8 @@ import {
   Columns3,
   CalendarDays,
   Target,
-  Lock
+  Lock,
+  PenTool
 } from "lucide-react";
 
 export const moduleDefinitions = [
@@ -39,7 +40,7 @@ export const moduleDefinitions = [
       base: "#087e70",
       deep: "#07594f",
       edge: "#03473e",
-      pattern: "#117f73"
+      pattern: "#26998b"
     }
   },
   {
@@ -52,6 +53,18 @@ export const moduleDefinitions = [
       deep: "#79243d",
       edge: "#5c1c2e",
       pattern: "#b34663"
+    }
+  },
+  {
+    id: "pizarras",
+    name: "Pizarras",
+    description: "Diagramas e ideas visuales.",
+    icon: PenTool,
+    colors: {
+      base: "#4d7c0f",
+      deep: "#365314",
+      edge: "#29420f",
+      pattern: "#658f24"
     }
   }
 ];
