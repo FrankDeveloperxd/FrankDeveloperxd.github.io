@@ -271,3 +271,88 @@ body:has(.editor-pizarra-completa)
     padding: 6px;
   }
 }
+
+
+/* Boton independiente para pantallas estrechas. */
+
+.editor-pizarra > .pizarra-boton-flotante {
+  position: absolute;
+  right: 16px;
+  bottom: 64px;
+  z-index: 30;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #d4d4dc;
+  background: #ececf4;
+  color: #343a40;
+  box-shadow: 0 2px 8px #00000012;
+  touch-action: manipulation;
+}
+
+.editor-pizarra > .pizarra-boton-flotante:hover {
+  background: #dedee9;
+}
+
+.editor-pizarra:has(.excalidraw.theme--dark)
+> .pizarra-boton-flotante {
+  background: #26262d;
+  border-color: #383840;
+  color: #e5e7eb;
+}
+
+.editor-pizarra:has(.excalidraw.theme--dark)
+> .pizarra-boton-flotante:hover {
+  background: #36363f;
+}
+
+@media (max-width: 600px) {
+  .editor-pizarra > .pizarra-boton-flotante {
+    right: 12px;
+    bottom: 76px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* CORRECCION ANCHO REAL DEL LIENZO */
+
+.editor-pizarra {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.editor-pizarra > .excalidraw {
+  flex: 1 1 100%;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.editor-pizarra > canvas.pizarra-vista-previa {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+
+.pizarras-lienzo,
+.pizarra-publica-lienzo {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}

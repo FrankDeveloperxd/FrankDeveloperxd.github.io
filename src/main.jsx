@@ -8,6 +8,9 @@ import './portfolio-responsive.css';
 import './labs-responsive.css';
 
 const SharedNotePage = lazyWorkspacePage(() => import("./private/modules/notes/sharing/SharedNotePage.jsx"));
+const PizarraCompartida = lazyWorkspacePage(
+  () => import("./private/modules/pizarras/compartir/PizarraCompartida.jsx")
+);
 const PrivateApp = lazyWorkspacePage(() => import("./private/PrivateApp.jsx"));
 const LabsPage = lazyWorkspacePage(() => import("./labs/LabsPage.tsx"));
 
@@ -399,7 +402,9 @@ createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     {(window.location.pathname === "/compartir" || window.location.pathname.startsWith("/mi-espacio"))
       ? (window.location.pathname === "/compartir"
-    ? <SharedNotePage />
+    ? (new URLSearchParams(window.location.search).get("tipo") === "pizarra"
+          ? <PizarraCompartida />
+          : <SharedNotePage />)
     : <PrivateApp />)
       : <App/>}
   </React.StrictMode>

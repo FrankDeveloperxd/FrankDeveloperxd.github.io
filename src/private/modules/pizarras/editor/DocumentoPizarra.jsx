@@ -7,6 +7,14 @@ import React, {
 import { PenTool } from "lucide-react";
 
 import EditorPizarra from "./EditorPizarra.jsx";
+import CompartirPizarra from "../compartir/CompartirPizarra.jsx";
+
+import useCursoresPizarra
+  from "../hooks/useCursoresPizarra.js";
+
+import {
+  consultarEnlacePizarra
+} from "../servicios/servicioCompartirPizarra.js";
 
 import useAutoguardado
   from "../hooks/useAutoguardado.js";
@@ -24,6 +32,8 @@ export default function DocumentoPizarra({
 }) {
 
   const [temaGeneral, setTema] = useState(leerTema);
+  const [compartiendo, setCompartiendo] = useState(false);
+  const [tokenColaboracion, setTokenColaboracion] = useState(null);
 
   const claveTema = "workspace-tema-pizarras:" + usuarioId;
 
@@ -57,12 +67,46 @@ export default function DocumentoPizarra({
   const {
     error,
     alCambiar,
-    guardarAhora
+    guardarAhora,
+    alIniciar,
+    apiEditor,
+    transporteDirecto
   } = useAutoguardado(usuarioId, pizarra);
+
+  useEffect(() => {
+
+    let activo = true;
+
+    consultarEnlacePizarra(pizarra.id)
+      .then(enlace => {
+        if (activo) {
+          setTokenColaboracion(
+            enlace.activo ? enlace.token : null
+          );
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      activo = false;
+    };
+
+  }, [pizarra.id]);
+
+  const {
+    alMoverCursor,
+    previsualizaciones
+  } = useCursoresPizarra(
+    tokenColaboracion,
+    apiEditor,
+    "Propietario",
+    transporteDirecto
+  );
 
   const contenidoInicial = useMemo(() => ({
     elements: pizarra.elementos || [],
-    appState: pizarra.estado || {}
+    appState: pizarra.estado || {},
+    files: pizarra.archivos || {}
   }), [pizarra.id]);
 
   useEffect(() => {
@@ -145,9 +189,23 @@ export default function DocumentoPizarra({
           tema={tema}
           contenidoInicial={contenidoInicial}
           alCambiar={alCambiar}
+          alIniciar={alIniciar}
+          colaborando={Boolean(tokenColaboracion)}
+          alMoverCursor={alMoverCursor}
+          previsualizaciones={previsualizaciones}
+          alCompartir={() => setCompartiendo(true)}
         />
 
       </div>
+
+      {compartiendo && (
+        <CompartirPizarra
+          pizarraId={pizarra.id}
+          guardarAhora={guardarAhora}
+          alCambiarEnlace={setTokenColaboracion}
+          alCerrar={() => setCompartiendo(false)}
+        />
+      )}
 
     </section>
   );

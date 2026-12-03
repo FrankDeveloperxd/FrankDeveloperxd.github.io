@@ -1,3 +1,7 @@
+import {
+  montarVistaPrevia
+} from "../hooks/vistaPreviaPizarra.js";
+
 import React from "react";
 import { createPortal } from "react-dom";
 import { X, StickyNote, Maximize, Minimize } from "lucide-react";
@@ -312,7 +316,11 @@ export default function EditorPizarra({
   contenidoInicial,
   soloLectura = false,
   alCambiar,
-  alIniciar
+  alIniciar,
+  alCompartir,
+  colaborando = false,
+  alMoverCursor,
+  previsualizaciones
 }) {
   const contenedorEditor = React.useRef(null);
   const apiEditor = React.useRef(null);
@@ -320,95 +328,85 @@ export default function EditorPizarra({
   const [pantallaCompleta, setPantallaCompleta] =
     React.useState(false);
 
-  const pantallaPropia = React.useRef(false);
-
-  async function alternarPantallaCompleta() {
-
-    if (pantallaCompleta) {
-
-      if (
-        pantallaPropia.current &&
-        document.fullscreenElement === document.documentElement
-      ) {
-        try {
-          await document.exitFullscreen();
-        } catch {
-          return;
-        }
-      }
-
-      pantallaPropia.current = false;
-      setPantallaCompleta(false);
-      return;
-    }
-
-    setPantallaCompleta(true);
-
-    if (
-      !document.fullscreenElement &&
-      document.documentElement.requestFullscreen
-    ) {
-      pantallaPropia.current = true;
-
-      try {
-        await document.documentElement.requestFullscreen();
-      } catch {
-        pantallaPropia.current = false;
-      }
-    }
-  }
+  const canvasVistaPrevia = React.useRef(null);
 
   React.useEffect(() => {
 
-    function sincronizar() {
-      if (
-        pantallaPropia.current &&
-        !document.fullscreenElement
-      ) {
-        pantallaPropia.current = false;
-        setPantallaCompleta(false);
-      }
-    }
+    if (
+      !previsualizaciones ||
+      !colaborando ||
+      !canvasVistaPrevia.current
+    ) return;
 
-    function manejarEscape(evento) {
-      if (
-        evento.key === "Escape" &&
-        !document.fullscreenElement &&
-        !document.querySelector(".excalidraw-modal-container")
-      ) {
-        setPantallaCompleta(false);
-      }
-    }
-
-    document.addEventListener(
-      "fullscreenchange", sincronizar
+    return montarVistaPrevia(
+      canvasVistaPrevia.current,
+      apiEditor,
+      previsualizaciones.current
     );
 
-    document.addEventListener(
-      "keydown", manejarEscape
-    );
+  }, [previsualizaciones, colaborando]);
+
+  const [editorCompacto, setEditorCompacto] =
+    React.useState(false);
+
+  React.useEffect(() => {
+    const nodo = contenedorEditor.current;
+    if (!nodo) return;
+
+    let cuadroMedicion = 0;
+
+    function medir() {
+
+      setEditorCompacto(nodo.clientWidth < 1240);
+
+      cancelAnimationFrame(cuadroMedicion);
+
+      cuadroMedicion = requestAnimationFrame(() => {
+        apiEditor.current?.refresh?.();
+      });
+    }
+
+    const observador = new ResizeObserver(medir);
+
+    observador.observe(nodo);
+
+    medir();
 
     return () => {
-
-      document.removeEventListener(
-        "fullscreenchange", sincronizar
-      );
-
-      document.removeEventListener(
-        "keydown", manejarEscape
-      );
-
-      if (
-        pantallaPropia.current &&
-        document.fullscreenElement === document.documentElement
-      ) {
-        void document.exitFullscreen().catch(() => {});
-      }
-
-      pantallaPropia.current = false;
+      cancelAnimationFrame(cuadroMedicion);
+      observador.disconnect();
     };
-
   }, []);
+
+  function alternarPantallaCompleta() {
+    setPantallaCompleta(valor => !valor);
+  }
+
+  function renderizarBotonPantalla(flotante = false) {
+    const etiqueta = pantallaCompleta
+      ? "Salir de pantalla completa"
+      : "Pantalla completa";
+
+    return (
+      <button
+        type="button"
+        className={
+          "pizarra-boton-pantalla" +
+          (flotante ? " pizarra-boton-flotante" : "")
+        }
+        aria-pressed={pantallaCompleta}
+        aria-label={etiqueta}
+        title={etiqueta}
+        onClick={alternarPantallaCompleta}
+      >
+        {pantallaCompleta
+          ? <Minimize size={18} strokeWidth={1.8}/>
+          : <Maximize size={18} strokeWidth={1.8}/>
+        }
+      </button>
+    );
+  }
+
 
   React.useEffect(() => {
     const cuadro = requestAnimationFrame(() => {
@@ -468,29 +466,25 @@ export default function EditorPizarra({
         validateEmbeddable={() => false}
         excalidrawAPI={iniciarEditor}
 
-        renderTopRightUI={() => (
-          <button
-            type="button"
-            className="pizarra-boton-pantalla"
-            aria-pressed={pantallaCompleta}
-            aria-label={
-              pantallaCompleta
-                ? "Salir de pantalla completa"
-                : "Pantalla completa"
-            }
-            title={
-              pantallaCompleta
-                ? "Salir de pantalla completa"
-                : "Pantalla completa"
-            }
-            onClick={alternarPantallaCompleta}
-          >
-            {pantallaCompleta
-              ? <Minimize size={18} strokeWidth={1.8}/>
-              : <Maximize size={18} strokeWidth={1.8}/>
-            }
-          </button>
+        renderTopRightUI={() => editorCompacto ? null : (
+          <div className="pizarra-acciones-superiores">
+
+            {!soloLectura && alCompartir && (
+              <button
+                type="button"
+                className="pizarra-accion-compartir"
+                onClick={alCompartir}
+              >
+                Compartir
+              </button>
+            )}
+
+            {renderizarBotonPantalla()}
+
+          </div>
         )}
+        isCollaborating={colaborando}
+        onPointerUpdate={alMoverCursor}
         onChange={alCambiar}
       >
         <MainMenu>
@@ -513,6 +507,26 @@ export default function EditorPizarra({
 
         </MainMenu>
       </Excalidraw>
+
+      {colaborando && previsualizaciones && (
+        <canvas
+          ref={canvasVistaPrevia}
+          className="pizarra-vista-previa"
+          aria-hidden="true"
+        />
+      )}
+
+      {editorCompacto && renderizarBotonPantalla(true)}
+
+      {editorCompacto && !soloLectura && alCompartir && (
+        <button
+          type="button"
+          className="pizarra-accion-compartir pizarra-compartir-flotante"
+          onClick={alCompartir}
+        >
+          Compartir
+        </button>
+      )}
 
     </div>
   );

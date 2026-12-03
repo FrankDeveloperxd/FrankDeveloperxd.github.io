@@ -10,6 +10,10 @@ import {
   obtenerPizarraGeneral
 } from "./servicios/servicioPizarras.js";
 
+import {
+  cargarImagenesPizarra
+} from "./servicios/servicioImagenesPizarra.js";
+
 import "./Pizarras.css";
 
 const DocumentoPizarra = lazy(
@@ -94,7 +98,20 @@ export default function Pizarras({
           );
         }
 
-        if (activo) setDocumento(datos);
+        if (!activo) return;
+
+        const archivos = await cargarImagenesPizarra(
+          user.id,
+          datos.id,
+          datos.elementos || []
+        );
+
+        if (activo) {
+          setDocumento({
+            ...datos,
+            archivos
+          });
+        }
 
       } catch (error) {
 

@@ -1,5 +1,7 @@
 import { supabase } from "../../../shared/services/client";
 
+import { obtenerIdsImagenes } from "./servicioImagenesPizarra.js";
+
 const TABLA = "workspace_pizarras";
 
 const CAMPOS_LISTA =
@@ -168,19 +170,34 @@ export async function eliminarPizarra(
 export function prepararContenido(elementos, estado) {
 
   const activos = elementos.filter(
-    elemento => !elemento.isDeleted
+    elemento =>
+      !(
+        elemento.type === "image" &&
+        elemento.id === estado?.pendingImageElementId
+      )
   );
 
-  // Evitar guardar referencias a archivos
-  // que todavía no tienen almacenamiento.
+  // Mantener bloqueado el contenido externo.
 
   if (activos.some(elemento =>
-    ["image", "embeddable", "iframe"].includes(elemento.type)
+    ["embeddable", "iframe"].includes(elemento.type)
   )) {
     throw new Error(
-      "El almacenamiento de imágenes y contenido externo aún no está habilitado."
+      "El contenido externo no esta habilitado."
     );
   }
+
+  obtenerIdsImagenes(activos);
+
+  // La escena solo se guarda despues de confirmar
+  // que sus archivos existen en Storage.
+
+  const elementosPersistibles = activos.map(elemento =>
+    elemento.type === "image"
+      ? { ...elemento, status: "saved" }
+      : elemento
+  );
+
 
   const configuracion = {};
 
@@ -196,7 +213,7 @@ export function prepararContenido(elementos, estado) {
   }
 
   const bytes = new TextEncoder().encode(
-    JSON.stringify(activos)
+    JSON.stringify(elementosPersistibles)
   ).length;
 
   if (bytes > 2097152) {
@@ -206,7 +223,7 @@ export function prepararContenido(elementos, estado) {
   }
 
   return {
-    elementos: activos,
+    elementos: elementosPersistibles,
     estado: configuracion
   };
 }
